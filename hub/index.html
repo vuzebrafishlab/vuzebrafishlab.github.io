@@ -398,6 +398,7 @@ dl.help dd{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
       <dt><code>tra cuu tai lieu</code></dt><dd>Mở trợ lý tra cứu & kiểm chứng tài liệu khoa học (PubMed).</dd>
       <dt><code>thuyet minh</code></dt><dd>Mở trợ lý soạn thuyết minh nhiệm vụ KH&CN.</dd>
       <dt><code>sinh vien len lab</code></dt><dd>Mở trợ lý lịch sinh viên lên lab.</dd>
+      <dt><code>van phong</code></dt><dd>Mở Văn phòng Agent nghiên cứu 3D (theo dõi 8 nhân viên AI).</dd>
       <dt><code>quy dinh</code></dt><dd>Nhảy tới mục quy định đăng ký thiết bị.</dd>
       <dt><code>danh ba</code></dt><dd>Người quản lý từng phòng máy.</dd>
       <dt><code>copy</code></dt><dd>Sao chép toàn bộ danh sách liên kết để gửi cho nhân viên.</dd>
@@ -452,7 +453,7 @@ dl.help dd{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
 <script>
 (function(){
 "use strict";
-var VERSION = "Phiên bản 1.8 · 28/11/2026";
+var VERSION = "Phiên bản 1.9 · 29/11/2026";
 var KEY = "cnshts-hub-v1";
 var TONES = ["petrol","amber","indigo","green","sky","rust"];
 
@@ -501,7 +502,12 @@ var DEFAULT_SITES = [
     url:"https://claude.ai/artifact/RrWgt7XdPx3Hu1DH48VphD", group:"Trợ lý AI",
     desc:"Theo dõi sinh viên đăng ký lịch lên lab theo tuần, nhắc hạn đăng ký (trước thứ Bảy), lưu thông tin và đề tài từng sinh viên.",
     audience:"TS. Vũ", extra:"Claude Artifact", cmd:"sinh vien len lab",
-    keys:["sinh vien len lab","lich lab","dang ky lich","nhiem vu thuong truc","quan ly sinh vien","agent 3"] }
+    keys:["sinh vien len lab","lich lab","dang ky lich","nhiem vu thuong truc","quan ly sinh vien","agent 3"] },
+  { id:"agent-office", code:"VP", tone:"green", name:"Văn phòng Agent nghiên cứu (3D)",
+    url:"https://claude.ai/artifact/PuW1u9S7oFge7RhTN2LqqE", group:"Trợ lý AI",
+    desc:"Phòng lab 3D theo dõi 8 nhân viên AI (thủ thư, đọc bài, thiết kế thí nghiệm, phân tích, viết bài, kiểm chứng, phản biện, thư ký) đang làm việc gì cho dự án nào, kèm nhật ký. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"van phong",
+    keys:["van phong","office","agent 3d","van phong 3d","nhan vien ai","theo doi agent","thu thu","doc bai","phan tich","phan bien","thu ky","agent 4"] }
 ];
 
 var state = { sites:DEFAULT_SITES.slice(), size:"md", newsUrl:"" };
