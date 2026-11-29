@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git add -f du-an:*)",
+      "Bash(git add --force du-an:*)",
+      "Bash(rm -rf du-an:*)"
+    ]
+  }
+}

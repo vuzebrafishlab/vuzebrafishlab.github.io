@@ -1,0 +1,8 @@
+# Văn phòng agent: dữ liệu và bản thảo nghiên cứu KHÔNG được đưa lên repo công khai này
+du-an/*
+!du-an/README.md
+# Tệp tạm
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
