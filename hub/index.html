@@ -399,6 +399,7 @@ dl.help dd{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
       <dt><code>thuyet minh</code></dt><dd>Mở trợ lý soạn thuyết minh nhiệm vụ KH&CN.</dd>
       <dt><code>sinh vien len lab</code></dt><dd>Mở trợ lý lịch sinh viên lên lab.</dd>
       <dt><code>van phong</code></dt><dd>Mở Văn phòng Agent nghiên cứu 3D (theo dõi 8 nhân viên AI).</dd>
+      <dt><code>quy trinh</code></dt><dd>Mở mô phỏng quy trình chuyền tệp giữa 8 nhân viên AI.</dd>
       <dt><code>quy dinh</code></dt><dd>Nhảy tới mục quy định đăng ký thiết bị.</dd>
       <dt><code>danh ba</code></dt><dd>Người quản lý từng phòng máy.</dd>
       <dt><code>copy</code></dt><dd>Sao chép toàn bộ danh sách liên kết để gửi cho nhân viên.</dd>
@@ -507,7 +508,12 @@ var DEFAULT_SITES = [
     url:"https://claude.ai/artifact/PuW1u9S7oFge7RhTN2LqqE", group:"Trợ lý AI",
     desc:"Phòng lab 3D theo dõi 8 nhân viên AI (thủ thư, đọc bài, thiết kế thí nghiệm, phân tích, viết bài, kiểm chứng, phản biện, thư ký) đang làm việc gì cho dự án nào, kèm nhật ký. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
     audience:"TS. Vũ", extra:"Claude Artifact", cmd:"van phong",
-    keys:["van phong","office","agent 3d","van phong 3d","nhan vien ai","theo doi agent","thu thu","doc bai","phan tich","phan bien","thu ky","agent 4"] }
+    keys:["van phong","office","agent 3d","van phong 3d","nhan vien ai","theo doi agent","thu thu","doc bai","phan tich","phan bien","thu ky","agent 4"] },
+  { id:"agent-quytrinh", code:"QT", tone:"petrol", name:"Văn phòng Agent: quy trình chuyền tệp",
+    url:"https://vuzebrafishlab.github.io/hub/van-phong/", group:"Trợ lý AI",
+    desc:"Mô phỏng hoạt hình: tệp việc đi lần lượt qua 8 nhân viên AI theo quy trình (thủ thư → đọc bài → thiết kế → phân tích → viết bài → kiểm chứng → phản biện → thư ký). Ai xong thì mang tệp sang bàn kế tiếp, rồi nghỉ cà phê và ngắm bể cá ngựa vằn. Có thể giao việc mới, tạm dừng, chỉnh tốc độ.",
+    audience:"Mọi người", extra:"Công khai", cmd:"quy trinh",
+    keys:["quy trinh","chuyen tep","van phong 2d","mo phong","ca phe","ngam ca","be ca","agent 5"] }
 ];
 
 var state = { sites:DEFAULT_SITES.slice(), size:"md", newsUrl:"" };
