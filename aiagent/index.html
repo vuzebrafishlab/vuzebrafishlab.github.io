@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xây dựng AI agent — Zebrafish Lab</title>
+<meta name="description" content="Dịch vụ thiết kế và triển khai AI agent phục vụ nghiên cứu, đào tạo và quản lý phòng thí nghiệm — Phòng thí nghiệm Cá ngựa vằn, Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;--surface:#FFFFFF;--ink:#101B33;--muted:#4E596E;--line:#D2D9E4;
+  --stripe:#1F2C7E;--stripe-soft:#E6EAF8;--gold:#B2851F;--gold-soft:#F8EFD6;
+  box-sizing:border-box;color-scheme:light only;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18.5px;line-height:1.66;-webkit-font-smoothing:antialiased}
+@media (max-width:560px){body{font-size:17.5px}}
+img,svg{max-width:100%;display:block}
+a{color:var(--stripe);text-underline-offset:3px}
+::selection{background:var(--stripe-soft);color:var(--ink)}
+:focus-visible{outline:2.5px solid var(--stripe);outline-offset:2px;border-radius:4px}
+.wrap{width:min(1120px,calc(100% - 44px));margin:0 auto}
+.skip{position:absolute;left:-9999px;top:0;background:var(--stripe);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:600;z-index:60;text-decoration:none}
+.skip:focus{left:0}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .2s}
+html.scrolled .top{box-shadow:0 10px 26px -22px rgba(16,27,51,.75)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:750;letter-spacing:-.01em}
+.brand svg{width:34px;height:auto;flex:none}
+.brand span{font-size:19px}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:7px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:15.5px;font-weight:500;white-space:nowrap;transition:color .15s,background .15s}
+.nav a:hover{color:var(--ink);background:var(--stripe-soft)}
+.nav a[aria-current]{color:var(--stripe);background:var(--stripe-soft);font-weight:650}
+.back{flex:none;margin-left:10px;border:1.5px solid var(--stripe);color:var(--stripe);background:transparent;border-radius:99px;padding:5px 14px;font-size:15.5px;font-weight:600;text-decoration:none}
+.back:hover{background:var(--stripe);color:#fff}
+@media (max-width:860px){.top .wrap{gap:0;padding-top:8px}.nav{order:3;margin-left:-11px;width:calc(100% + 22px);padding-bottom:6px}.back{margin-left:auto;order:2}}
+
+/* hero */
+.hero{padding:58px 0 40px}
+.eyebrow{font-size:13.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+.lead{font-size:20.5px;max-width:62ch;margin:0 0 24px}
+.unit{font-size:16.5px;color:var(--muted);border-left:3px solid var(--gold);padding-left:12px;max-width:58ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-size:16.5px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--surface)}
+.btn:hover{border-color:var(--stripe);color:var(--stripe)}
+.btn.primary{background:var(--stripe);border-color:var(--stripe);color:#fff}
+.btn.primary:hover{background:#17226a;color:#fff}
+
+.band{height:9px;background:repeating-linear-gradient(90deg,var(--stripe) 0 72px,var(--gold) 72px 96px);opacity:.9;margin:8px 0 0}
+
+/* sections */
+section{padding:66px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+@media (max-width:760px){section{padding:46px 0}.hero{padding:40px 0 30px}}
+h2{font-size:clamp(27px,3.3vw,38px);letter-spacing:-.02em;line-height:1.16;margin:0 0 10px;font-weight:750}
+h2::before{content:"";display:block;width:46px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:16px}
+h3{font-size:20px;margin:0 0 6px;line-height:1.3;font-weight:650}
+.sub{color:var(--muted);margin:0 0 30px;max-width:66ch;font-size:17px}
+p{margin:0 0 14px}
+.note{background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 20px;margin:22px 0 0;max-width:76ch}
+.note p{margin:0}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface);transition:border-color .18s,box-shadow .18s}
+.card:hover{border-color:#B7C2D6;box-shadow:0 12px 30px -22px rgba(16,27,51,.75)}
+.ico{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:var(--stripe-soft);font-size:1.6rem;margin-bottom:14px}
+.card p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.6}
+
+/* steps */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border-top:2px solid var(--ink)}
+.steps li{counter-increment:s;list-style:none;padding:24px 26px 28px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.steps li:nth-child(3n+1){border-left:0;padding-left:0}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--gold);margin-bottom:8px}
+.steps p{margin:0;color:var(--muted);font-size:16.5px}
+@media (max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}
+  .steps li:nth-child(3n+1){border-left:1px solid var(--line);padding-left:26px}
+  .steps li:nth-child(odd){border-left:0;padding-left:0}}
+@media (max-width:640px){.steps{grid-template-columns:1fr}.steps li{border-left:0;padding-left:0}}
+
+/* lists */
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:80ch}
+.ticks li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start}
+.ticks li::before{content:"";width:11px;height:11px;margin-top:11px;border-radius:3px;background:var(--stripe)}
+.ticks.warn li::before{background:var(--gold)}
+
+/* systems */
+.sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sys a{display:block;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:border-color .18s,box-shadow .18s}
+.sys a:hover{border-color:var(--stripe);box-shadow:0 12px 28px -22px rgba(16,27,51,.7)}
+.sys b{display:block;font-weight:650;margin-bottom:3px}
+.sys span{color:var(--muted);font-size:15.5px;word-break:break-all}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media (max-width:860px){.contact{grid-template-columns:1fr;gap:26px}}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+dt{color:var(--muted);font-size:16.5px}
+dd{margin:0;overflow-wrap:anywhere}
+.box{background:var(--stripe);color:#fff;border-radius:16px;padding:26px}
+.box h3{font-size:22px;margin-bottom:10px}
+.box p{opacity:.95;margin:0 0 10px}
+.box p:last-child{margin:0}
+.box a{color:#fff}
+
+footer{border-top:1px solid var(--line);padding:38px 0 48px;color:var(--muted);font-size:15.5px}
+.foot{display:grid;grid-template-columns:1.5fr 1fr;gap:26px}
+.foot h4{margin:0 0 10px;font-size:14px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--ink)}
+.foot p{margin:0 0 6px}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--stripe)}
+.copy{grid-column:1/-1;margin:16px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+@media (max-width:760px){.foot{grid-template-columns:1fr}}
+@media print{.top,.cta,.band{display:none!important}section{padding:16px 0;break-inside:avoid}body{font-size:11pt}}
+</style>
+</head>
+<body>
+<a class="skip" href="#gioi-thieu">Tới nội dung chính</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://vuzebrafishlab.github.io/#top">
+      <svg viewBox="0 0 400 160" aria-hidden="true"><defs><clipPath id="fc-s"><path d="M18,80 C58,30 196,24 288,68 L382,26 L362,80 L382,134 L288,92 C196,136 58,130 18,80 Z"/></clipPath></defs><path d="M18,80 C58,30 196,24 288,68 L382,26 L362,80 L382,134 L288,92 C196,136 58,130 18,80 Z" fill="var(--stripe-soft)"/><g clip-path="url(#fc-s)"><rect x="0" y="52" width="400" height="12" fill="var(--stripe)"/><rect x="0" y="74" width="400" height="12" fill="var(--stripe)"/><rect x="0" y="96" width="400" height="12" fill="var(--stripe)"/></g><path d="M18,80 C58,30 196,24 288,68 L382,26 L362,80 L382,134 L288,92 C196,136 58,130 18,80 Z" fill="none" stroke="var(--stripe)" stroke-width="8"/></svg>
+      <span>Zebrafish Lab</span>
+    </a>
+    <nav class="nav" aria-label="Mục lục">
+      <a href="#gioi-thieu">Giới thiệu</a>
+      <a href="#giai-phap">Nhóm giải pháp</a>
+      <a href="#quy-trinh">Quy trình</a>
+      <a href="#ban-giao">Sản phẩm bàn giao</a>
+      <a href="#he-thong">Hệ thống đang vận hành</a>
+      <a href="#luu-y">Lưu ý</a>
+      <a href="#lien-he">Liên hệ</a>
+    </nav>
+    <a class="back" href="https://vuzebrafishlab.github.io/#dich-vu">← Trang chính</a>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Dịch vụ</p>
+    <h1>Xây dựng AI agent</h1>
+    <p class="lead">Thiết kế và triển khai các tác tử AI phục vụ công tác nghiên cứu, đào tạo và quản lý phòng thí nghiệm: tra cứu tài liệu, xử lý số liệu thí nghiệm, soạn thảo theo biểu mẫu và điều phối công việc nội bộ.</p>
+    <p class="unit">Phòng thí nghiệm Cá ngựa vằn — Phòng Công nghệ Sinh học Thủy sản, Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh</p>
+    <div class="cta">
+      <a class="btn primary" href="#lien-he">Liên hệ trao đổi</a>
+      <a class="btn" href="#giai-phap">Xem nhóm giải pháp</a>
+    </div>
+  </div>
+</div>
+<div class="band"></div>
+
+<section id="gioi-thieu">
+  <div class="wrap">
+    <h2>AI agent là gì</h2>
+    <p class="sub">Phân biệt với trợ lý hỏi – đáp thông thường để xác định đúng phạm vi triển khai.</p>
+    <p>AI agent là chương trình sử dụng mô hình ngôn ngữ lớn làm bộ phận xử lý trung tâm, được cấp quyền sử dụng công cụ bên ngoài — truy vấn cơ sở dữ liệu, chạy mã phân tích, đọc và ghi tệp, gửi thư điện tử, cập nhật bảng tính — để thực hiện một chuỗi thao tác hướng tới mục tiêu người dùng đặt ra.</p>
+    <p>Khác với trợ lý hỏi – đáp trả lời từng câu riêng lẻ, agent tự chia nhỏ công việc, lựa chọn công cụ phù hợp cho từng bước và đối chiếu kết quả trung gian trước khi trả về. Nhờ đó agent xử lý được các công việc lặp lại nhiều bước mà trước đây phải làm thủ công.</p>
+    <div class="note">
+      <p>AI agent không thay thế chuyên môn của người nghiên cứu. Kết quả do agent tạo ra phải được người phụ trách kiểm tra, đối chiếu với dữ liệu gốc trước khi đưa vào báo cáo hoặc công bố.</p>
+    </div>
+  </div>
+</section>
+
+<section id="giai-phap">
+  <div class="wrap">
+    <h2>Nhóm giải pháp</h2>
+    <p class="sub">Sáu nhóm công việc phù hợp triển khai bằng agent. Phạm vi cụ thể xác định sau khi khảo sát nhu cầu của đơn vị.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🔎</div><h3>Tra cứu và tổng hợp tài liệu</h3><p>Truy vấn PubMed, bioRxiv và các nguồn học thuật theo từ khóa, sàng lọc theo tiêu chí đặt trước, lập bảng tổng hợp kèm danh mục trích dẫn đúng định dạng tạp chí.</p></div>
+      <div class="card"><div class="ico">📊</div><h3>Xử lý và phân tích số liệu</h3><p>Làm sạch số liệu thí nghiệm, kiểm tra phân phối, chạy kiểm định thống kê bằng R hoặc Python và dựng figure theo yêu cầu của tạp chí.</p></div>
+      <div class="card"><div class="ico">📄</div><h3>Soạn thảo theo biểu mẫu</h3><p>Hỗ trợ dựng thuyết minh nhiệm vụ khoa học công nghệ, báo cáo định kỳ và văn bản hành chính theo đúng biểu mẫu của cơ quan quản lý.</p></div>
+      <div class="card"><div class="ico">🗂️</div><h3>Hỏi – đáp trên tài liệu nội bộ</h3><p>Xây dựng kho tri thức từ quy trình, SOP và báo cáo của đơn vị; agent trả lời kèm trích dẫn nguồn để người dùng kiểm chứng.</p></div>
+      <div class="card"><div class="ico">🧭</div><h3>Điều phối công việc phòng thí nghiệm</h3><p>Đăng ký sử dụng thiết bị, phân công lịch trực, nhật ký nuôi và chăm sóc động vật thí nghiệm, nhắc việc theo tiến độ đã đăng ký.</p></div>
+      <div class="card"><div class="ico">🎓</div><h3>Đào tạo và chuyển giao</h3><p>Tập huấn cho cán bộ, nghiên cứu viên và học viên cách tự xây dựng, vận hành và kiểm soát agent cho công việc chuyên môn của mình.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="quy-trinh">
+  <div class="wrap">
+    <h2>Quy trình triển khai</h2>
+    <p class="sub">Năm bước, có nghiệm thu ở từng bước trước khi chuyển tiếp.</p>
+    <ol class="steps">
+      <li><h3>Khảo sát nhu cầu</h3><p>Xác định công việc lặp lại cần tự động hóa, dữ liệu sẵn có, người sử dụng và tiêu chí nghiệm thu.</p></li>
+      <li><h3>Thiết kế luồng xử lý</h3><p>Mô tả nhiệm vụ của agent, danh mục công cụ được phép sử dụng và giới hạn quyền truy cập dữ liệu.</p></li>
+      <li><h3>Dựng bản thử</h3><p>Xây dựng phiên bản chạy được trên dữ liệu mẫu để người sử dụng trực tiếp góp ý, điều chỉnh trước khi mở rộng.</p></li>
+      <li><h3>Kiểm thử trên dữ liệu thật</h3><p>Đối chiếu kết quả của agent với kết quả do người thực hiện, ghi nhận sai số và các trường hợp agent xử lý không đạt.</p></li>
+      <li><h3>Bàn giao và tập huấn</h3><p>Bàn giao cấu hình, tài liệu hướng dẫn, tổ chức tập huấn và hỗ trợ kỹ thuật trong thời gian thỏa thuận.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="ban-giao">
+  <div class="wrap">
+    <h2>Sản phẩm bàn giao</h2>
+    <p class="sub">Đơn vị tiếp nhận có đủ điều kiện tự vận hành sau khi bàn giao.</p>
+    <ul class="ticks">
+      <li>Tài liệu mô tả luồng xử lý: nhiệm vụ từng bước, công cụ sử dụng và giới hạn quyền.</li>
+      <li>Cấu hình hoặc mã nguồn của agent, kèm hướng dẫn cài đặt lại khi cần.</li>
+      <li>Tài liệu hướng dẫn vận hành dành cho người sử dụng cuối.</li>
+      <li>Biên bản kiểm thử: kết quả đối chiếu trên dữ liệu thật và các trường hợp cần người kiểm tra thủ công.</li>
+      <li>Tập huấn sử dụng và hỗ trợ kỹ thuật trong thời gian thỏa thuận.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="he-thong">
+  <div class="wrap">
+    <h2>Hệ thống đang vận hành</h2>
+    <p class="sub">Các công cụ số nội bộ phòng đang sử dụng. Đơn vị có nhu cầu có thể tham khảo để xác định phạm vi triển khai phù hợp.</p>
+    <div class="sys">
+      <a href="https://thuybooking-gfycjgbg.manus.space/" target="_blank" rel="noopener"><b>Đặt lịch thiết bị</b><span>thuybooking-gfycjgbg.manus.space</span></a>
+      <a href="https://lichnghi-tckznlc8.manus.space/" target="_blank" rel="noopener"><b>Đăng ký lịch nghỉ</b><span>lichnghi-tckznlc8.manus.space</span></a>
+      <a href="https://luanvanhub-5jsspawx.manus.space/timeline" target="_blank" rel="noopener"><b>Theo dõi tiến độ luận văn</b><span>luanvanhub-5jsspawx.manus.space</span></a>
+      <a href="https://vuzebrafishlab.github.io/hn2026/" target="_blank" rel="noopener"><b>Trang hội nghị khoa học</b><span>vuzebrafishlab.github.io/hn2026</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="luu-y">
+  <div class="wrap">
+    <h2>Lưu ý khi triển khai</h2>
+    <p class="sub">Các điều kiện cần thống nhất trước khi bắt đầu.</p>
+    <ul class="ticks warn">
+      <li>Dữ liệu đầu vào phải rõ ràng về nguồn gốc và được phép sử dụng cho mục đích đã nêu.</li>
+      <li>Agent có thể trả về kết quả sai; mọi kết quả đưa vào báo cáo hoặc công bố đều phải qua kiểm tra của người phụ trách.</li>
+      <li>Với dữ liệu nhạy cảm hoặc chưa công bố, cần thống nhất phạm vi lưu trữ và xử lý trước khi triển khai.</li>
+      <li>Chi phí vận hành phụ thuộc mức sử dụng mô hình ngôn ngữ; cần dự trù theo khối lượng công việc thực tế.</li>
+      <li>Hiệu quả phụ thuộc mức độ chuẩn hóa quy trình hiện có của đơn vị; quy trình chưa rõ ràng cần được mô tả lại trước.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="lien-he">
+  <div class="wrap">
+    <h2>Liên hệ</h2>
+    <div class="contact">
+      <dl>
+        <dt>Phụ trách</dt><dd>TS. Nguyễn Thành Vũ</dd>
+        <dt>Email</dt><dd><a href="mailto:nthanhvu.shtp@tphcm.gov.vn">nthanhvu.shtp@tphcm.gov.vn</a></dd>
+        <dt>Điện thoại cơ quan</dt><dd><a href="tel:02837153792">028 3715 3792</a></dd>
+        <dt>Di động</dt><dd><a href="tel:0989685481">0989 685 481</a></dd>
+        <dt>Địa chỉ</dt><dd>Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh, 2374 Đỗ Mười, Khu phố 10, P. Trung Mỹ Tây, TP. Hồ Chí Minh</dd>
+      </dl>
+      <div class="box">
+        <h3>Trao đổi phạm vi công việc</h3>
+        <p>Đơn vị, nhóm nghiên cứu hoặc cá nhân có nhu cầu vui lòng gửi thư điện tử kèm mô tả ngắn công việc cần tự động hóa, dữ liệu hiện có và thời gian dự kiến.</p>
+        <p>Chi phí và tiến độ thực hiện thỏa thuận theo khối lượng công việc sau khi khảo sát.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h4>Zebrafish Lab</h4>
+      <p>Phòng Công nghệ Sinh học Thủy sản, Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh</p>
+      <p>2374 Đỗ Mười, Khu phố 10, P. Trung Mỹ Tây, TP. Hồ Chí Minh</p>
+    </div>
+    <div>
+      <h4>Liên kết</h4>
+      <p><a href="https://vuzebrafishlab.github.io/#top">Trang chính phòng thí nghiệm</a></p>
+      <p><a href="https://vuzebrafishlab.github.io/#dich-vu">Các dịch vụ khác</a></p>
+      <p><a href="mailto:nthanhvu.shtp@tphcm.gov.vn">nthanhvu.shtp@tphcm.gov.vn</a></p>
+    </div>
+    <p class="copy">© <span id="y">2026</span> Zebrafish Lab — Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var y=document.getElementById("y");if(y)y.textContent=new Date().getFullYear();
+  var mark=function(){document.documentElement.classList.toggle("scrolled",(window.pageYOffset||0)>8)};
+  window.addEventListener("scroll",mark,{passive:true});mark();
+  if(!window.IntersectionObserver)return;
+  var links=[].slice.call(document.querySelectorAll(".nav a")),map={};
+  links.forEach(function(a){map[a.getAttribute("href").slice(1)]=a});
+  var secs=[].slice.call(document.querySelectorAll("main section[id]")).filter(function(s){return map[s.id]});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      links.forEach(function(a){a.removeAttribute("aria-current")});
+      map[e.target.id].setAttribute("aria-current","true")})
+  },{rootMargin:"-45% 0px -50% 0px"});
+  secs.forEach(function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>
