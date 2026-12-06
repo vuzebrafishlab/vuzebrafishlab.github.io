@@ -11,6 +11,11 @@
 # Sửa xong bấm Commit, khoảng một phút sau trang sẽ cập nhật.
 # ─────────────────────────────────────────────────────────────
 
+06/12/2026 | Mô hình 3D Giám đốc Lab lên cổng | Toàn phòng
+Giám đốc Lab điều phối 9 agent con đi hết vòng đời một đề tài, từ săn quỹ tới công bố, qua 7 cổng kiểm soát. Bấm vào từng agent để xem vai trò và copy câu lệnh gọi. Gõ "giam doc lab" để mở.
+
+---
+
 29/11/2026 | Văn phòng Agent nghiên cứu 3D lên cổng | TS. Vũ
 Theo dõi 8 nhân viên AI (thủ thư, đọc bài, phân tích, viết bài, phản biện…) đang làm việc gì cho từng dự án, dạng phòng lab 3D. Gõ "van phong" để mở. Trang riêng tư, cần được chia sẻ mới xem được.
 

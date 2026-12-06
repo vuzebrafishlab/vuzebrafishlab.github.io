@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giám đốc Lab 3D</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: điềm tĩnh, chính xác như một sơ đồ phòng nuôi cá; chữ ít, việc rõ.
+   IDEA: một dãy bể cá ngựa vằn xếp vòng quanh bể trung tâm — mỗi bể là một agent.
+   PICTURE: cảnh 3D đáy nước tối, bể kính phát sáng theo giai đoạn, ống dẫn có hạt chạy là luồng bàn giao, vòng ở chân bể là cổng kiểm soát.
+   COLOUR and TYPE: nền nước sâu #062029, sọc xanh cá ngựa vằn #4c8dff, san hô #ff6b5a cho cổng ⛔; Be Vietnam Pro.
+   LAYOUT: tiêu đề gọn, cảnh 3D chiếm màn đầu, panel bên phải (dưới cảnh trên điện thoại), bảng cổng ở dưới. */
+:root{color-scheme:dark;--bg:#062029;--bg2:#0a2c37;--line:#16424f;--ink:#e6f3f3;--mut:#93b6bb;--blue:#4c8dff;--coral:#ff6b5a;--p1:#4c8dff;--p2:#3cc9d9;--p3:#b08cff;--p4:#ff8f6b;--p5:#e9dcae}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0;font-weight:700}
+h3{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 6px}
+p{margin:0}.mut{color:var(--mut)}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+.top p{max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.stage{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 max(4vw,16px)}
+.fig{position:relative;min-height:560px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#0e3f4d,#041820 70%);border:1px solid var(--line)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;z-index:2;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(4,24,32,.82);border:1px solid var(--line);color:var(--ink);font:600 13px/1.2 inherit;padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:30px}
+.lb b{font-weight:700;margin-right:5px}
+.lb.on{border-color:var(--ink);background:#0f4150}
+.lb:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gt{position:absolute;transform:translate(-50%,0);font:600 12px/1 inherit;padding:4px 7px;border-radius:20px;background:#0b3540;color:#bfe6ea;border:1px solid #2b6a77;white-space:nowrap;pointer-events:none}
+.gt.stop{background:#3b1517;color:#ffd0cb;border-color:var(--coral)}
+.hint{position:absolute;left:12px;top:10px;right:12px;font-size:13px;color:var(--mut);pointer-events:none}
+.err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mut)}
+aside{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;max-height:560px;overflow:auto}
+.tag{display:inline-block;font-size:13px;color:var(--mut);margin-top:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
+ul{margin:0;padding-left:18px}li{margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;padding:3px 9px;border-radius:20px;background:#0f3a46;border:1px solid var(--line)}
+.box{margin-top:6px;padding:10px 12px;border-radius:10px;background:#0d3642;border-left:3px solid var(--blue)}
+.box.stop{border-left-color:var(--coral)}
+.cmd{position:relative;margin-top:6px}
+pre{margin:0;white-space:pre-wrap;background:#03141a;border:1px solid var(--line);border-radius:10px;padding:12px 12px 52px;font:14px/1.5 ui-monospace,Menlo,monospace;color:#d8f0f2}
+.copy{position:absolute;right:8px;bottom:8px}
+button{font:600 14px/1 inherit;color:var(--ink);background:#13495a;border:1px solid #2b6a77;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{background:#1a5a6d}
+.go{display:flex;flex-wrap:wrap;gap:6px}
+.src{margin-top:16px;font-size:13px;color:var(--mut)}
+.row{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px);display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.row button{flex:none;font-weight:500}
+.row button.on{background:var(--ink);color:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:600}
+.note{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.note div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.fig{min-height:440px}}
+@media(max-width:600px){.fig{min-height:380px}.lb{font-size:12px;padding:5px 7px}.lb span{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="top">
+  <div>
+    <h1>Giám đốc Lab điều phối 9 agent con</h1>
+    <p class="mut">Mô hình tổ chức hệ thống agent Zebrafish Lab đi hết vòng đời một đề tài: săn quỹ, thuyết minh, thực hiện, số liệu, báo cáo, nghiệm thu, công bố. Kéo để xoay, cuộn hoặc chụm để phóng to, bấm vào một bể để xem vai trò, đầu vào, đầu ra và câu lệnh gọi.</p>
+  </div>
+  <div class="legend">
+    <span><i style="background:#fff"></i>Điều phối</span>
+    <span><i style="background:var(--p1)"></i>Tìm và xin quỹ</span>
+    <span><i style="background:var(--p2)"></i>Thực hiện</span>
+    <span><i style="background:var(--p3)"></i>Báo cáo</span>
+    <span><i style="background:var(--p4)"></i>Công bố</span>
+    <span><i style="background:var(--p5)"></i>Nền tảng</span>
+    <span><i style="background:var(--coral)"></i>Cổng ⛔ chờ TS. Vũ duyệt</span>
+  </div>
+</div></header>
+
+<div class="stage">
+  <div class="fig" id="fig"><div id="labels"></div><div class="hint">Ống có hạt chạy là luồng bàn giao · vòng ở chân bể là cổng kiểm soát</div></div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+<nav class="row" id="row" aria-label="Chọn agent"></nav>
+
+<section class="band"><div class="wrap">
+  <h2>Bảy cổng kiểm soát</h2>
+  <p class="mut" style="margin-top:6px">Giám đốc Lab chỉ cho dự án qua cổng khi mọi tiêu chí đạt. Bốn cổng ⛔ luôn dừng chờ TS. Vũ xác nhận vì bước sau không đảo ngược được.</p>
+  <table class="stack"><thead><tr><th>Cổng</th><th>Giữa</th><th>Tiêu chí đạt</th><th>Agent</th></tr></thead><tbody id="gates"></tbody></table>
+  <div class="note">
+    <div><h3 style="margin-top:0">Bấm vào agent thì làm được gì</h3><p>Trang này cho xem và copy câu lệnh. Dán câu lệnh vào Claude trong dự án “AI Nghiên cứu khoa học” để chạy agent đó. Trang không tự chạy agent, vì một trang web nhúng không có quyền gọi Claude thay anh.</p></div>
+    <div><h3 style="margin-top:0">Nguồn nội dung</h3><p>Mọi chữ trong panel trích từ bộ định nghĩa agent của phòng (<code>agents/*.md</code>, <code>shared/quy-trinh-vong-doi.md</code>, <code>HUONG-DAN-SU-DUNG.md</code>), cập nhật 06/12/2026. Trạng thái từng đề tài không đưa lên trang công khai này; TS. Vũ xem ở <a href="https://claude.ai/artifact/QfnKbJXmhHZazLAFoTQ6Yz" style="color:#9cc4ff">bản riêng tư</a>.</p></div>
+  </div>
+</div></section>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+{
+const PH={0:'#ffffff',1:'#4c8dff',2:'#3cc9d9',3:'#b08cff',4:'#ff8f6b',5:'#e9dcae'};
+const PHN={0:'Điều phối',1:'Giai đoạn 1 · Tìm và xin quỹ',2:'Giai đoạn 2 · Thực hiện',3:'Giai đoạn 3 · Báo cáo',4:'Giai đoạn 4 · Công bố',5:'Nền tảng · chạy liên tục'};
+const A=[
+{id:0,n:'Giám đốc Lab',en:'Orchestrator',ph:0,f:'00-giam-doc-lab.md',
+ role:'Hiểu mục tiêu, chia việc, giao cho đúng agent con, kiểm tra đầu ra qua cổng kiểm soát và giữ mọi dự án tiến về hai đích: nghiệm thu đúng hạn và bài báo được chấp nhận đúng hạng. Không tự làm chuyên môn.',
+ in:['Yêu cầu của TS. Vũ','shared/quy-tac-chung.md (bắt buộc)','registry/ — sổ đăng ký các dự án','Phiếu bàn giao từ agent con'],
+ out:['Phiếu giao việc GV-<Mã>-<số> cho từng agent','Nhật ký điều phối trong sổ đăng ký','Báo cáo: kết quả trước, tối đa 3 điểm cần anh quyết'],
+ sk:[],gate:'Giữ cả 7 cổng; C2, C5, C6, C7 luôn chờ TS. Vũ',stop:false,
+ cmd:'Giám đốc Lab: tháng này <mã dự án> cần làm gì? Liệt kê mốc trong 30 ngày tới và việc đang bị chặn.',
+ to:[1,2,3,4,5,6,7,8,9]},
+{id:1,n:'Săn quỹ',en:'Grant Scout',ph:1,f:'01-san-quy.md',
+ role:'Tìm đúng nguồn tiền cho đúng ý tưởng, sớm đủ để viết hồ sơ tốt. Đầu ra là danh mục cơ hội đã kiểm chứng, không phải danh sách dài.',
+ in:['Năng lực lab: shared/ban-do-tri-nho.md','Ý tưởng hoặc hướng cần tài trợ (phiếu giao việc)'],
+ out:['registry/co-hoi-tai-tro.md: tên, cơ quan, link chính thức, ngày tra, hạn nộp, trần kinh phí, điểm phù hợp /15','Phiếu đề xuất chuyển cơ hội đạt C1 sang 02'],
+ sk:['deep-research','exa:search'],gate:'C1 · Đủ điều kiện (tổng ≥ 11/15, không tiêu chí nào bằng 0)',stop:false,
+ cmd:'Agent Săn quỹ: tìm các đợt đặt hàng/kêu gọi 2027 phù hợp hướng zebrafish – dược liệu – đái tháo đường, chấm điểm phù hợp, kèm link nguồn.',
+ to:[2]},
+{id:2,n:'Thuyết minh & dự toán',en:'Proposal Writer',ph:1,f:'02-thuyet-minh.md',
+ role:'Biến một cơ hội đã qua C1 thành hồ sơ sạch, nhất quán, đúng biểu mẫu, có sản phẩm đăng ký mà lab chắc chắn làm ra được.',
+ in:['Phiếu cơ hội đã qua C1 (từ 01)','Biểu mẫu gốc do anh cung cấp','Dữ liệu sơ bộ, công bố trước của nhóm'],
+ out:['<Mã>_thuyet-minh_v<n>.docx và <Mã>_du-toan_v<n>.xlsx','Ma trận nhất quán Mục tiêu ↔ Nội dung ↔ Công việc ↔ Sản phẩm ↔ Dự toán ↔ Tiến độ','Danh sách lỗi theo nhóm A/B/C'],
+ sk:['thuyet-minh-nhiem-vu-khcn','docx','xlsx'],gate:'C2 · Sẵn sàng nộp ⛔',stop:true,
+ cmd:'Agent Thuyết minh: rà bản đính kèm theo bảng kiểm C2, liệt kê lỗi nhóm A/B/C, dự án <mã dự án>.',
+ to:[3,8]},
+{id:3,n:'Quản lý thực hiện',en:'Project Manager',ph:2,f:'03-quan-ly-thuc-hien.md',
+ role:'Giữ dự án chạy đúng kế hoạch đã cam kết, phát hiện chậm trễ sớm ít nhất 30 ngày trước khi thành vấn đề trong báo cáo.',
+ in:['Quyết định phê duyệt/hợp đồng, thuyết minh được duyệt, ma trận nhất quán (02)','Danh sách nhân sự','Xác nhận sẵn sàng hạ tầng (09)'],
+ out:['Mục Kế hoạch & Trạng thái trong sổ đăng ký','<Mã>_gantt.xlsx','Bản tin tháng ≤ 1 trang: xong gì, chậm gì, cần quyết gì'],
+ sk:['xlsx'],gate:'C3 · Sẵn sàng khởi động (cùng 09)',stop:false,
+ cmd:'Agent Quản lý: dựng Gantt theo tháng từ danh sách công việc trong thuyết minh của <mã dự án>, bắt đầu từ tháng 01/2027.',
+ to:[4]},
+{id:4,n:'Dữ liệu thực nghiệm',en:'Data Steward',ph:2,f:'04-du-lieu.md',
+ role:'Mọi con số đi vào báo cáo và bài báo đều truy được về một dòng trong một tệp thô có metadata đầy đủ.',
+ in:['Tệp thô từ thiết bị (qPCR, ảnh hiển vi, phiếu đếm)','Nhật ký thí nghiệm theo templates/nhat-ky-thi-nghiem.md','Thiết kế thí nghiệm trong sổ đăng ký'],
+ out:['xu-ly/<Mã>_<chi-tieu>_<lo>_clean_v<n>.csv + báo cáo _QC.md','tho/MANIFEST.csv với checksum SHA-256','Mục Bộ dữ liệu trong sổ đăng ký'],
+ sk:['xlsx','data:validate-data'],gate:'C4 · Số liệu sạch',stop:false,
+ cmd:'Agent Dữ liệu: kiểm tra tệp FET lô 1 đính kèm, chuẩn hóa sang dạng gọn, báo lỗi.',
+ to:[5]},
+{id:5,n:'Thống kê & hình',en:'Biostatistician',ph:2,f:'05-thong-ke.md',
+ role:'Kết quả thống kê đúng đơn vị lặp, tái lập được bằng script và trình bày trung thực, kể cả khi kết quả không có ý nghĩa.',
+ in:['Chỉ tệp đã qua C4 (*_clean_v*.csv + _QC.md)','Thiết kế thí nghiệm và câu hỏi nghiên cứu'],
+ out:['xu-ly/<Mã>_phan-tich_<chu-de>_v<n>/: script, bảng, hình, KET-QUA.md','Đoạn “Statistical analysis” viết sẵn'],
+ sk:['data:statistical-analysis','data:explore-data','figure-bai-bao-khoa-hoc'],gate:'Nhận dữ liệu sau C4, không giữ cổng riêng',stop:false,
+ cmd:'Agent Thống kê: tính LC50, NOEC, LOEC kèm KTC 95% từ tệp đã sạch, vẽ hình chuẩn tạp chí.',
+ to:[6,8]},
+{id:6,n:'Báo cáo tiến độ',en:'Progress Reporter',ph:3,f:'06-bao-cao-tien-do.md',
+ role:'Báo cáo đúng form, đúng hạn, mọi khẳng định có minh chứng; chậm thì giải trình thẳng thắn kèm phương án.',
+ in:['Biểu mẫu báo cáo do anh cung cấp (bắt buộc)','Trạng thái công việc (03), KET-QUA.md (05), trạng thái bài báo (08)','Số giải ngân từ kế toán'],
+ out:['04-bao-cao-tien-do/<Mã>_BCTD_ky<n>_<YYYYMMDD>.docx','Danh mục minh chứng đính kèm'],
+ sk:['docx'],gate:'C5 · Báo cáo tiến độ ⛔',stop:true,
+ cmd:'Agent Báo cáo: soạn báo cáo kỳ 1 theo biểu mẫu đính kèm, dự án <mã dự án>.',
+ to:[7]},
+{id:7,n:'Nghiệm thu & quyết toán',en:'Final Report',ph:3,f:'07-nghiem-thu.md',
+ role:'Đưa dự án qua hội đồng ở mức đánh giá cao nhất mà kết quả thật cho phép, với hồ sơ không có kẽ hở.',
+ in:['Thuyết minh được duyệt + ma trận (02), báo cáo tiến độ (06)','Mọi KET-QUA.md (05), trạng thái bài báo (08), minh chứng đào tạo','Biểu mẫu và quy định nghiệm thu'],
+ out:['05-nghiem-thu/: báo cáo tổng hợp, báo cáo tóm tắt','Bảng đối chiếu sản phẩm đăng ký ↔ thực tế ↔ minh chứng','Slide hội đồng, gói lưu trữ số liệu'],
+ sk:['docx','pdf','xlsx'],gate:'C6 · Sẵn sàng nghiệm thu ⛔',stop:true,
+ cmd:'Agent Nghiệm thu: lập bảng đối chiếu sản phẩm đăng ký với sản phẩm thực tế của <mã dự án>.',
+ to:[]},
+{id:8,n:'Công bố',en:'Publication',ph:4,f:'08-cong-bo.md',
+ role:'Biến bộ dữ liệu đủ mạnh thành bài báo được chấp nhận ở hạng đã cam kết, nhanh nhất có thể, và giữ chỉ tiêu bài báo tập thể của năm.',
+ in:['Bộ dữ liệu đã qua C4 và có KET-QUA.md (05)','Hạng sản phẩm đăng ký trong thuyết minh','Chỉ tiêu bài báo năm do anh đặt'],
+ out:['Danh sách 3 tạp chí, mỗi tạp chí có nguồn hạng Q và APC','Bản thảo IMRaD, cover letter, khối tuyên bố','Bảng trả lời phản biện; registry/KPI-cong-bo-<năm>.md'],
+ sk:['ban-thao-bai-bao-tu-khoa-luan','tham-dinh-ban-thao-truoc-nop','figure-bai-bao-khoa-hoc','PubMed','Consensus','Elicit'],gate:'C7 · Sẵn sàng nộp bài ⛔',stop:true,
+ cmd:'Agent Công bố: đề xuất 3 tạp chí Scopus Q1 cho bài độc tính + cơ chế trên cá ngựa vằn, kèm nguồn xếp hạng và APC.',
+ to:[7]},
+{id:9,n:'Hạ tầng lab',en:'Facility',ph:5,f:'09-ha-tang-lab.md',
+ role:'Lúc nào cũng có đủ cá khỏe, đúng dòng, đúng tuổi và thiết bị sẵn sàng cho mọi dự án; lab vận hành đúng chuẩn để hồ sơ đạo đức và an toàn sinh học không bị vướng.',
+ in:['Nhu cầu phôi/ấu trùng của các dự án (03)','Tài liệu tham chiếu: The Zebrafish Book, ZFIN, OECD TG 236','Báo giá thật của nhà cung cấp'],
+ out:['_Ha-tang-lab/: sổ dòng cá, nhật ký hệ thống, bộ SOP, danh mục thiết bị','Kế hoạch sinh sản tháng','Xác nhận sẵn sàng cho C3'],
+ sk:['docx','xlsx'],gate:'C3 · xác nhận dòng cá và thiết bị',stop:false,
+ cmd:'Agent Hạ tầng: lập kế hoạch sinh sản và số cá cần cho dự án <mã dự án>, kèm SOP FET theo OECD TG 236.',
+ to:[3]}
+];
+const L=[[1,2],[2,3],[2,8],[9,3],[3,4],[4,5],[5,6],[5,8],[6,7],[8,7]];
+const G=[
+['C1','Ý tưởng → soạn hồ sơ','Chương trình còn mở (link + ngày tra); chủ nhiệm đủ điều kiện; trong hướng ưu tiên; kinh phí trong trần; ≥ 1 sản phẩm công bố khả thi','01',0,'',1],
+['C2','Hồ sơ → nộp','Qua bảng kiểm thuyet-minh-nhiem-vu-khcn; dự toán cộng đúng; nội dung khớp thuyết minh – tiến độ – dự toán; không còn chỗ trống','02',1,'',2],
+['C3','Duyệt → thực hiện','Có quyết định/hợp đồng; đạo đức động vật có số hiệu; Gantt; phân công; thư mục dữ liệu; dòng cá và thiết bị sẵn sàng','03, 09',0,'',3],
+['C4','Thí nghiệm → thống kê','Tệp thô chỉ-đọc; metadata đủ; đơn vị lặp sinh học rõ; có đối chứng; ngoại lai ghi chép, không xóa','04',0,'',4],
+['C5','Kỳ báo cáo → nộp','Đúng biểu mẫu; khối lượng có minh chứng; giải ngân khớp kế toán; chậm có giải trình','06',1,'',6],
+['C6','Kết thúc → hội đồng','Bảng đối chiếu sản phẩm đủ minh chứng; báo cáo tổng hợp + tóm tắt; bài báo đã chấp nhận; số liệu thô lưu trữ','07',1,'',7],
+['C7','Bản thảo → tạp chí','Qua tham-dinh-ban-thao-truoc-nop; hình đạt chuẩn; đồng tác giả đồng ý; ghi nhận tài trợ đúng mã số','08',1,'',8]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+$('gates').innerHTML=G.map(g=>`<tr><td>${g[0]}${g[4]?' ⛔':''}</td><td>${esc(g[1])}</td><td>${esc(g[2])}</td><td>${g[3]}</td></tr>`).join('');
+$('row').innerHTML=A.map(a=>`<button data-id="${a.id}">${String(a.id).padStart(2,'0')} ${esc(a.n)}</button>`).join('');
+let sel=0, onSelect=()=>{};
+function show(id){
+  sel=id;const a=A[id];
+  const gs=G.filter(g=>g[6]===id||(id===9&&g[0]==='C3'));
+  $('panel').innerHTML=`<h2><span class="dot" style="background:${PH[a.ph]}"></span>${String(a.id).padStart(2,'0')} · ${esc(a.n)}</h2>
+  <span class="tag">${esc(a.en)} · ${PHN[a.ph]}</span>
+  <h3>Vai trò</h3><p>${esc(a.role)}</p>
+  <h3>Đầu vào</h3><ul>${a.in.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3>Đầu ra</h3><ul>${a.out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${a.sk.length?`<h3>Skill được gọi</h3><div class="chips">${a.sk.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
+  <h3>Cổng kiểm soát</h3><p>${esc(a.gate)}</p>
+  
+  <h3>Câu lệnh gọi mẫu</h3><div class="cmd"><pre id="cmd">${esc(a.cmd)}</pre><button class="copy" id="cp">Copy</button></div>
+  ${a.to.length?`<h3>${id===0?'Giao việc cho':'Bàn giao tiếp'}</h3><div class="go">${a.to.map(t=>`<button data-id="${t}">${String(t).padStart(2,'0')} ${esc(A[t].n)}</button>`).join('')}</div>`:''}
+  ${id!==0?`<div class="go" style="margin-top:8px"><button data-id="0">← Về Giám đốc Lab</button></div>`:''}
+  <p class="src">Nguồn: agents/${a.f}${gs.length?' · shared/quy-trinh-vong-doi.md':''}</p>`;
+  $('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(a.cmd);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents($('cmd'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Đã chọn, nhấn Ctrl+C'}setTimeout(()=>b.textContent='Copy',2200)};
+  document.querySelectorAll('#row button').forEach(b=>b.classList.toggle('on',+b.dataset.id===id));
+  document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',+b.dataset.id===id));
+  onSelect(id);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){show(+b.dataset.id);if(b.closest('#panel')&&innerWidth<900)$('fig').scrollIntoView({behavior:'smooth'})}});
+
+// ---------- 3D ----------
+const fig=$('fig'),lab=$('labels');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{
+  if(!window.THREE)throw new Error('three');
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));fig.prepend(R.domElement);
+  const S=new THREE.Scene();S.fog=new THREE.Fog(0x041820,30,70);
+  const C=new THREE.PerspectiveCamera(45,1,.1,200);C.position.set(0,24,30);
+  const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.minDistance=10;O.maxDistance=48;O.maxPolarAngle=1.35;O.target.set(0,0,0);
+  S.add(new THREE.HemisphereLight(0xbfe8ff,0x05202a,.8));
+  const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(8,18,10);S.add(dl);
+  // sàn phòng nuôi
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(16,72),new THREE.MeshStandardMaterial({color:0x0a3340,roughness:.9}));floor.rotation.x=-Math.PI/2;S.add(floor);
+  [6,11.5,15].forEach(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r-.04,r+.04,96),new THREE.MeshBasicMaterial({color:0x1d5664}));m.rotation.x=-Math.PI/2;m.position.y=.01;S.add(m)});
+  const pos=A.map((a,i)=>{if(!i)return new THREE.Vector3(0,0,0);const t=(i-1)/9*Math.PI*2-Math.PI/2-Math.PI/9;return new THREE.Vector3(Math.cos(t)*11.5,0,Math.sin(t)*11.5)});
+  const pick=[],cores=[],fish=[];
+  A.forEach((a,i)=>{
+    const big=i===0,r=big?2.2:1.3,h=big?3.4:2.4,col=new THREE.Color(PH[a.ph]);
+    const g=new THREE.Group();g.position.copy(pos[i]);S.add(g);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(r+.35,r+.5,.5,40),new THREE.MeshStandardMaterial({color:0x0e2a33,roughness:.6}));base.position.y=.25;g.add(base);
+    const glass=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40,1,true),new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:.18,roughness:.1,metalness:.1,side:THREE.DoubleSide,depthWrite:false}));glass.position.y=.5+h/2;g.add(glass);
+    const water=new THREE.Mesh(new THREE.CylinderGeometry(r*.96,r*.96,h*.82,40),new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:.22,emissive:col,emissiveIntensity:.25,depthWrite:false}));water.position.y=.5+h*.41;g.add(water);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.05,8,48),new THREE.MeshBasicMaterial({color:col}));rim.rotation.x=Math.PI/2;rim.position.y=.5+h;g.add(rim);
+    const core=new THREE.Mesh(new THREE.SphereGeometry(big?.55:.35,24,16),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6}));core.position.y=.5+h*.3;g.add(core);cores.push(core);
+    // cá ngựa vằn nhỏ bơi trong bể
+    const n=big?3:1;for(let k=0;k<n;k++){const f=new THREE.Group();
+      const body=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),new THREE.MeshStandardMaterial({color:0xdfe9f2}));body.scale.set(2.4,.8,.7);f.add(body);
+      const st=new THREE.Mesh(new THREE.SphereGeometry(.185,12,8),new THREE.MeshStandardMaterial({color:0x2c5bd6}));st.scale.set(2.2,.35,.72);f.add(st);
+      const tail=new THREE.Mesh(new THREE.ConeGeometry(.14,.3,8),new THREE.MeshStandardMaterial({color:0x9fb8d8}));tail.rotation.z=Math.PI/2;tail.position.x=-.5;f.add(tail);
+      f.userData={r:r*.55,y:.5+h*(.45+k*.15),s:.6+k*.25+i*.03,o:k*2.1+i};g.add(f);fish.push(f)}
+    [glass,water,core,base].forEach(m=>{m.userData.id=i;pick.push(m)});
+    if(G.some(x=>x[6]===i)){const gg=G.find(x=>x[6]===i);const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.85,.09,8,64),new THREE.MeshBasicMaterial({color:gg[4]?0xff6b5a:0x3cc9d9}));ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring)}
+    a.top=new THREE.Vector3(pos[i].x,.5+h+.6,pos[i].z);a.foot=i?pos[i].clone().multiplyScalar(1+(r+1.2)/11.5):new THREE.Vector3(0,0,r+1.2);
+  });
+  // ống bàn giao
+  const flows=[];
+  const tube=(a,b,c,rad,op)=>{const p0=pos[a].clone().setY(.9),p2=pos[b].clone().setY(.9),m=p0.clone().lerp(p2,.5);m.y=a===0?3.2:4.2;const cv=new THREE.QuadraticBezierCurve3(p0,m,p2);
+    const t=new THREE.Mesh(new THREE.TubeGeometry(cv,48,rad,8,false),new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:op,emissive:c,emissiveIntensity:.3}));t.userData.ab=[a,b];S.add(t);return{cv,t}};
+  A[0].to.forEach(t=>{const o=tube(0,t,0x5d8f9a,.04,.45);flows.push({...o,p:[]})});
+  L.forEach(([a,b])=>{const o=tube(a,b,new THREE.Color(PH[A[a].ph]),.09,.75);const p=[0,1/3,2/3].map(k=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));S.add(s);return{s,k}});flows.push({...o,p,main:1})});
+  // nhãn HTML
+  lab.innerHTML=A.map(a=>`<button class="lb" data-id="${a.id}"><b>${String(a.id).padStart(2,'0')}</b><span>${esc(a.n)}</span></button>`).join('')+G.map(g=>`<div class="gt${g[4]?' stop':''}" data-g="${g[6]}">${g[0]}${g[4]?' ⛔':''}</div>`).join('');
+  const lbs=[...lab.querySelectorAll('.lb')],gts=[...lab.querySelectorAll('.gt')];
+  const v=new THREE.Vector3();
+  const place=(el,p,W,H)=>{v.copy(p).project(C);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=vis?'':'none';if(vis){el.style.left=((v.x+1)/2*W)+'px';el.style.top=((1-v.y)/2*H)+'px'}};
+  // chọn bằng chạm
+  const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+  R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=R.domElement.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,C);const h=ray.intersectObjects(pick)[0];if(h)show(h.object.userData.id)});
+  R.domElement.addEventListener('pointermove',e=>{const b=R.domElement.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,C);R.domElement.style.cursor=ray.intersectObjects(pick).length?'pointer':'grab'});
+  // camera bay tới bể được chọn
+  let goal=null;
+  onSelect=id=>{const p=pos[id];const far=C.aspect<1?1.45:1;goal={t:new THREE.Vector3(p.x*.6,0,p.z*.6),c:id?new THREE.Vector3(p.x*1.9*far,16*far,p.z*1.9*far):new THREE.Vector3(0,24*far,30*far),k:0};
+    cores.forEach((c,i)=>{c.scale.setScalar(i===id?1.6:1);c.material.emissiveIntensity=i===id?1.2:.6});
+    flows.forEach(f=>{const on=f.t.userData.ab.includes(id);f.t.material.opacity=on?.95:(f.main?.35:.18)})};
+  if(still)goal=null;
+  const size=()=>{const W=fig.clientWidth,H=fig.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();if(!size.d){size.d=1;const f=W<H?1.45:1;C.position.set(0,24*f,30*f)}};
+  const ro=new ResizeObserver(size);ro.observe(fig);size();
+  const clock=new THREE.Clock();
+  const loop=()=>{const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
+    if(goal&&!still){goal.k+=.035;O.target.lerp(goal.t,.08);C.position.lerp(goal.c,.06);if(goal.k>2)goal=null}
+    if(!still){fish.forEach(f=>{const u=f.userData,a=t*u.s+u.o;f.position.set(Math.cos(a)*u.r,u.y+Math.sin(a*2)*.08,Math.sin(a)*u.r);f.rotation.y=-a-Math.PI/2});
+      flows.forEach(f=>f.p.forEach(q=>{const k=(t*.18+q.k)%1;q.s.position.copy(f.cv.getPoint(k))}))}
+    else flows.forEach(f=>f.p.forEach(q=>q.s.position.copy(f.cv.getPoint(q.k+.15))));
+    O.update();R.render(S,C);
+    const W=fig.clientWidth,H=fig.clientHeight;
+    lbs.forEach(el=>place(el,A[+el.dataset.id].top,W,H));
+    gts.forEach(el=>place(el,A[+el.dataset.g].foot,W,H));
+    requestAnimationFrame(loop)};
+  loop();
+}catch(err){fig.insertAdjacentHTML('beforeend','<div class="err">Trình duyệt này chưa bật WebGL nên không vẽ được cảnh 3D. Anh vẫn chọn agent ở hàng nút bên dưới để xem đầy đủ nội dung.</div>')}
+show(0);
+}
+</script>
+</body>
+</html>
