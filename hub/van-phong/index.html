@@ -66,9 +66,9 @@ h2{font-size:20px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
 <header class="band">
   <div class="wrap">
     <div>
-      <p style="margin:0 0 10px"><a href="../" style="color:var(--teal)">← Về cổng điều phối</a></p>
+      <p style="margin:0 0 10px"><a href="../" style="color:var(--teal)">← Về cổng điều phối</a> · <a href="../tham-dinh/" style="color:var(--teal)">Bàn tổng biên tập (3D)</a></p>
       <h1>Văn phòng Zebrafish Lab</h1>
-      <p>Tệp việc đi qua 8 nhân viên theo đúng quy trình. Ai làm xong thì mang tệp sang bàn người kế tiếp, rồi được đi uống cà phê và ngắm cá ngựa vằn.</p>
+      <p>Tệp việc đi qua 9 nhân viên theo đúng quy trình. Ai làm xong thì mang tệp sang bàn người kế tiếp, rồi được đi uống cà phê và ngắm cá ngựa vằn.</p>
     </div>
     <div class="stats">
       <div class="stat"><b id="clock">08:30</b><span>Giờ văn phòng</span></div>
@@ -94,7 +94,7 @@ h2{font-size:20px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
     </div>
 
     <div class="cols" style="margin-top:22px">
-      <section class="card"><h2>Quy trình 8 bước</h2><div id="status"></div></section>
+      <section class="card"><h2>Quy trình 9 bước</h2><div id="status"></div></section>
       <section class="card"><h2>Nhật ký văn phòng</h2><ul id="log"></ul></section>
     </div>
     <p class="note">Đây là hình mô phỏng để minh họa cách văn phòng chia việc. Các agent thật chỉ làm việc khi bạn giao lệnh trong Claude.</p>
@@ -118,10 +118,11 @@ const ROLES=[
  ['viet-bai','Viết bài','viết bản thảo','#c69cf4',7,'#6b4423'],
  ['kiem-chung','Kiểm chứng','soát trích dẫn','#ff9fb2',5,'#2a2a2a'],
  ['phan-bien','Phản biện','phản biện bản thảo','#ffb347',5,'#4a3020'],
- ['thu-ky','Thư ký','ghi nhật ký','#9ad0c2',4,'#1f1f1f']];
+ ['thu-ky','Thư ký','ghi nhật ký','#9ad0c2',4,'#1f1f1f'],
+['tham-dinh-ban-thao','Tổng biên tập','thẩm định trước khi nộp','#e8e2d4',6,'#2a2a2a']];
 const FILEC=['#e4572e','#2e86de','#20a35a','#a55eea','#e1a100','#d6127e'];
-const DX=[120,290,460,630];
-const desks=ROLES.map((r,i)=>{const top=i<4,x=top?DX[i]:DX[7-i];return{x,top,dy:top?72:500,seat:{x,y:top?150:472},drop:{x:x+50,y:top?140:482},inbox:[]}});
+const DX=[105,240,375,510,645];
+const desks=ROLES.map((r,i)=>{const top=i<5,x=top?DX[i]:DX[8-i];return{x,top,dy:top?72:500,seat:{x,y:top?150:472},drop:{x:x+50,y:top?140:482},inbox:[]}});
 const COFFEE=[{x:832,y:124},{x:880,y:130},{x:928,y:124},{x:968,y:152}].map(p=>({...p,by:-1}));
 const FISH=[{x:806,y:400},{x:850,y:396},{x:895,y:396},{x:940,y:398},{x:978,y:402}].map(p=>({...p,by:-1}));
 const ARCH={x:80,y:CY};
@@ -150,7 +151,7 @@ function goHome(a){free(a);a.state='home';a.path=route(a,desks[a.i].seat)}
 
 function arrive(a){
  if(a.state==='carry'){
-  if(a.i<7){desks[a.i+1].inbox.push(a.task);log(`${ROLES[a.i+1][1]} nhận tệp “${a.task.name}”.`)}
+  if(a.i<8){desks[a.i+1].inbox.push(a.task);log(`${ROLES[a.i+1][1]} nhận tệp “${a.task.name}”.`)}
   else{stats.done++;log(`Hoàn thành “${a.task.name}”. Đã cất vào lưu trữ.`)}
   a.task=null;goCoffee(a);
  }else if(a.state==='toCoffee'){a.state='coffee';a.t=0;a.dur=3.5+rnd()*1.5;a.fx=0;a.fy=-1;stats.cups++;log(`${N(a)} pha một tách cà phê.`)}
@@ -164,7 +165,7 @@ function step(dt){
   const d=desks[a.i];
   if(a.state==='idle'){if(d.inbox.length){startWork(a,d.inbox.shift(),0);log(`${N(a)} bắt đầu ${ROLES[a.i][2]}: “${a.task.name}”.`)}}
   else if(a.state==='work'){a.t+=dt;if(a.t>=a.dur){a.task.stage++;a.state='carry';
-    if(a.i<7){a.path=route(a,desks[a.i+1].drop);log(`${N(a)} làm xong, mang tệp sang ${ROLES[a.i+1][1]}.`)}
+    if(a.i<8){a.path=route(a,desks[a.i+1].drop);log(`${N(a)} làm xong, mang tệp sang ${ROLES[a.i+1][1]}.`)}
     else{a.path=route(a,ARCH);log(`${N(a)} ghi nhật ký xong, mang tệp đi lưu trữ.`)}}}
   else if(a.state==='coffee'){a.t+=dt;if(a.t>=a.dur)goFish(a)}
   else if(a.state==='fish'){a.t+=dt;stats.fish+=dt;if(a.t>=a.dur)goHome(a)}
@@ -276,7 +277,7 @@ const REST=['toCoffee','coffee','toFish','fish','home'];
 function stText(a){const r=ROLES[a.i];switch(a.state){
  case'idle':return desks[a.i].inbox.length?'Nhận tệp':'Chờ tệp';
  case'work':return 'Đang làm '+Math.round(Math.min(1,a.t/a.dur)*100)+'%';
- case'carry':return a.i<7?'Mang tệp sang '+ROLES[a.i+1][1]:'Cất vào lưu trữ';
+ case'carry':return a.i<8?'Mang tệp sang '+ROLES[a.i+1][1]:'Cất vào lưu trữ';
  case'toCoffee':return 'Đi pha cà phê';case'coffee':return 'Uống cà phê';
  case'toFish':return 'Ra bể cá';case'fish':return 'Ngắm cá';default:return 'Về bàn'}}
 function renderStatus(){
@@ -292,7 +293,7 @@ function renderStatus(){
 function init(){
  seed=7;T=0;clock=510;colorIdx=0;stats={done:0,cups:0,fish:0};logs=[];
  desks.forEach(d=>d.inbox=[]);COFFEE.forEach(p=>p.by=-1);FISH.forEach(p=>p.by=-1);
- agents=ROLES.map((r,i)=>({i,x:desks[i].seat.x,y:desks[i].seat.y,state:'idle',t:0,dur:0,path:[],task:null,fx:0,fy:desks[i].top?-1:1,lane:(i-3.5)*5,spot:null}));
+ agents=ROLES.map((r,i)=>({i,x:desks[i].seat.x,y:desks[i].seat.y,state:'idle',t:0,dur:0,path:[],task:null,fx:0,fy:desks[i].top?-1:1,lane:(i-4)*5,spot:null}));
  fish.length=bubbles.length=plants.length=0;
  for(let k=0;k<8;k++){const by=TY+30+rnd()*(TH-60);fish.push({x:TX+20+rnd()*(TW-40),y:by,by,v:(rnd()<.5?-1:1)*(14+rnd()*16),ph:rnd()*6,s:.85+rnd()*.45})}
  for(let k=0;k<10;k++)bubbles.push({x:TX+20+rnd()*(TW-40),y:TY+rnd()*TH,r:1.5+rnd()*2.5,v:18+rnd()*20,ph:rnd()*6});

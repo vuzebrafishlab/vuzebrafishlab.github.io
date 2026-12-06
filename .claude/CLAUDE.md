@@ -18,6 +18,7 @@ hay AI agent. Luôn trả lời bằng **tiếng Việt**, câu ngắn, không d
 | `viet-bai` | Viết bản thảo bài báo, báo cáo, thuyết minh, tóm tắt hội nghị |
 | `kiem-chung` | Soát từng trích dẫn và con số so với nguồn gốc |
 | `phan-bien` | Phản biện như reviewer khó tính của tạp chí |
+| `tham-dinh-ban-thao` | Tổng biên tập ở cửa cuối: độ khớp tạp chí, luận cứ chịu lực, đồng bộ phụ lục, chốt nộp được hay chưa |
 | `thu-ky` | Nhật ký dự án, báo cáo tuần, biên bản họp, danh sách việc |
 
 Giao việc cho đúng agent bằng công cụ Agent. Việc lớn thì chia nhỏ, giao song song khi các
@@ -55,6 +56,6 @@ Mẫu nằm ở `.claude/mau-du-an/`.
 
 ## Lệnh tắt cho người dùng (`.claude/commands/`)
 `/huong-dan` · `/bat-dau` · `/tim-tai-lieu` · `/doc-bai` · `/thiet-ke` · `/phan-tich` · `/viet` ·
-`/kiem-chung` · `/phan-bien` · `/bao-cao-tuan`
+`/kiem-chung` · `/phan-bien` · `/tham-dinh` · `/bao-cao-tuan`
 
 Khi người dùng mới vào và không biết bắt đầu từ đâu, chạy theo `/huong-dan`.

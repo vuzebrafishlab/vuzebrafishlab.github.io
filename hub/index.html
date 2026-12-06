@@ -506,14 +506,19 @@ var DEFAULT_SITES = [
     keys:["sinh vien len lab","lich lab","dang ky lich","nhiem vu thuong truc","quan ly sinh vien","agent 3"] },
   { id:"agent-office", code:"VP", tone:"green", name:"Văn phòng Agent nghiên cứu (3D)",
     url:"https://claude.ai/artifact/PuW1u9S7oFge7RhTN2LqqE", group:"Trợ lý AI",
-    desc:"Phòng lab 3D theo dõi 8 nhân viên AI (thủ thư, đọc bài, thiết kế thí nghiệm, phân tích, viết bài, kiểm chứng, phản biện, thư ký) đang làm việc gì cho dự án nào, kèm nhật ký. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
+    desc:"Phòng lab 3D theo dõi 9 nhân viên AI (thủ thư, đọc bài, thiết kế thí nghiệm, phân tích, viết bài, kiểm chứng, phản biện, thư ký, tổng biên tập) đang làm việc gì cho dự án nào, kèm nhật ký. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
     audience:"TS. Vũ", extra:"Claude Artifact", cmd:"van phong",
     keys:["van phong","office","agent 3d","van phong 3d","nhan vien ai","theo doi agent","thu thu","doc bai","phan tich","phan bien","thu ky","agent 4"] },
   { id:"agent-quytrinh", code:"QT", tone:"petrol", name:"Văn phòng Agent: quy trình chuyền tệp",
     url:"https://vuzebrafishlab.github.io/hub/van-phong/", group:"Trợ lý AI",
-    desc:"Mô phỏng hoạt hình: tệp việc đi lần lượt qua 8 nhân viên AI theo quy trình (thủ thư → đọc bài → thiết kế → phân tích → viết bài → kiểm chứng → phản biện → thư ký). Ai xong thì mang tệp sang bàn kế tiếp, rồi nghỉ cà phê và ngắm bể cá ngựa vằn. Có thể giao việc mới, tạm dừng, chỉnh tốc độ.",
+    desc:"Mô phỏng hoạt hình: tệp việc đi lần lượt qua 9 nhân viên AI theo quy trình (thủ thư → đọc bài → thiết kế → phân tích → viết bài → kiểm chứng → phản biện → thư ký → tổng biên tập). Ai xong thì mang tệp sang bàn kế tiếp, rồi nghỉ cà phê và ngắm bể cá ngựa vằn. Có thể giao việc mới, tạm dừng, chỉnh tốc độ.",
     audience:"Mọi người", extra:"Công khai", cmd:"quy trinh",
-    keys:["quy trinh","chuyen tep","van phong 2d","mo phong","ca phe","ngam ca","be ca","agent 5"] }
+    keys:["quy trinh","chuyen tep","van phong 2d","mo phong","ca phe","ngam ca","be ca","agent 5"] },
+  { id:"agent-thamdinh", code:"BT", tone:"rust", name:"Bàn tổng biên tập (3D)",
+    url:"https://vuzebrafishlab.github.io/hub/tham-dinh/", group:"Trợ lý AI",
+    desc:"Bảy cửa một bản thảo phải đi qua trước khi nộp tạp chí — độ khớp scope, luận cứ chịu lực, tài liệu tham khảo, đồng bộ phụ lục, hình, khối tuyên bố, chọn tạp chí — dựng thành đường ống ba chiều đi được từng bước. Mỗi cửa đều có quyền giữ bài lại. Chạy thật bằng lệnh /tham-dinh trong Claude.",
+    audience:"Mọi người", extra:"Công khai", cmd:"tham dinh",
+    keys:["tham dinh","tong bien tap","truoc khi nop","nop tap chi","scope","desk reject","apc","phu luc","tai lieu tham khao","luan cu chiu luc","editor","agent 6"] }
 ];
 
 var state = { sites:DEFAULT_SITES.slice(), size:"md", newsUrl:"" };
