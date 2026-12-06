@@ -111,7 +111,7 @@ footer p{margin:0;color:var(--mute);font-size:14px}
 
     <div id="stagebox">
       <canvas id="stage" aria-label="Sơ đồ ba chiều: bản thảo đi qua bảy cửa thẩm định, kết thúc ở hai cổng phán quyết nộp được và chưa nộp được"></canvas>
-      <div id="fallback">Trình duyệt này không dựng được hình ba chiều. Toàn bộ nội dung bảy bước vẫn đọc được đầy đủ ở phần bên dưới.</div>
+      <div id="fallback">Máy này chưa dựng được hình ba chiều — thường do trình duyệt tắt WebGL. Không sao: toàn bộ nội dung bảy cửa nằm đầy đủ ở phần bên dưới, các nút chuyển bước vẫn chạy bình thường.</div>
       <p class="hint" id="hint">Kéo để xoay · bấm vào một cửa để nhảy tới</p>
     </div>
 
@@ -146,7 +146,8 @@ footer p{margin:0;color:var(--mute);font-size:14px}
   <div class="wrap"><p>Phòng Công nghệ Sinh học Thủy sản · Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh</p></div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.128.0/three.min.js"></script>
+<!-- three.js r128 (MIT) để sẵn trong repo, không gọi CDN: nhiều mạng chặn cdnjs -->
+<script src="vendor/three.min.js"></script>
 <script>
 (function(){
 "use strict";
