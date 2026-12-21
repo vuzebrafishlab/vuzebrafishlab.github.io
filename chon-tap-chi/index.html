@@ -6,188 +6,251 @@
 <title>Chọn tạp chí cho bản thảo</title>
 <meta name="claude:search" content="Công cụ tiếng Việt giúp nhà khoa học chọn tạp chí phù hợp để nộp bản thảo. Nhập tiêu đề, tóm tắt và từ khóa; công cụ tra dữ liệu mở OpenAlex và DOAJ để xếp hạng tạp chí theo độ khớp chủ đề, mức trích dẫn và phí đăng bài (APC), có lọc tạp chí trong nước và nhập danh mục điểm HĐGSNN hoặc Scimago. Tương tự một journal finder hay journal matcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap&subset=vietnamese" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5a6268,#9fb0ba);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1a2830);--line:light-dark(#c9d3d8,#2c3d47);--ok:light-dark(#1d7a46,#6fcf97);--warn:light-dark(#9a5b00,#f2c46d)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1424);--soft:light-dark(#f4f6fb,#141d31);--ink:light-dark(#101B33,#e7ebf3);--mute:light-dark(#4E596E,#a3aec2);--navy:#1F2C7E;--nsoft:light-dark(#E6EAF8,#1c2850);--gold:#B2851F;--gsoft:light-dark(#F8EFD6,#3a2f14);--line:light-dark(#D2D9E4,#2a3550);--ok:light-dark(#1d7a46,#6fcf97);--warn:light-dark(#9a5b00,#f2c46d);--red:light-dark(#b3261e,#ff8a80);--acc:light-dark(#1F2C7E,#8fa0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
-h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px;margin-bottom:10px}h3{font-size:19px}
-a{color:var(--slate)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{border-bottom:1px solid var(--line);padding:22px 0 18px}
-.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:12px}
-header p{color:var(--mute);max-width:70ch;margin:10px 0 0}
-main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;padding:24px 0 40px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.side{display:grid;gap:16px;align-content:start}
-.box{background:var(--panel);padding:16px}
-label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:750}h2{font-size:22px;font-weight:700}h3{font-size:17px;font-weight:650}
+a{color:var(--acc);text-underline-offset:3px}
+.wrap{width:min(1280px,calc(100% - 40px));margin:0 auto}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:750;font-size:18px}
+.brand svg{width:34px;color:var(--navy)}
+.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.nav a{padding:7px 11px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:15px;white-space:nowrap}
+.nav a:hover{background:var(--nsoft);color:var(--ink)}
+.back{border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:5px 14px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hero{background:var(--navy);color:#fff;padding:40px 0 86px}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
+.lead{font-size:18px;color:#d9def5;max-width:62ch;margin:14px 0 18px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px}.srcs span{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px;font-size:14px;color:#fff}
+.figs{display:grid;gap:12px}
+.figs div{background:rgba(255,255,255,.08);border-left:4px solid var(--gold);padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.figs b{min-width:2.7em;font-size:34px;line-height:1;color:#f3d27c;font-weight:750}.figs span{font-size:15px;color:#dfe3f6}
+form{margin-top:-60px;position:relative;display:grid;gap:18px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 18px 40px -30px rgba(16,27,51,.55)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:6px}
+.ingrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
+.side{border-left:1px solid var(--line);padding-left:24px}
+.acts{margin-top:16px;display:grid;gap:10px}.acts .pri{width:100%;font-size:17px;min-height:50px}
+label{display:block;font-weight:600;font-size:14.5px;margin:12px 0 5px}
 label small{font-weight:400;color:var(--mute)}
-input,textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0}
-textarea{min-height:150px;resize:vertical}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--red)}
-input[type=checkbox]{width:auto;accent-color:var(--red);transform:scale(1.2);margin-right:8px}
-.chk{display:flex;align-items:center;font-weight:400;margin:8px 0}
-button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
-button:disabled{opacity:.5;cursor:wait}
+input,textarea,select{width:100%;font:16px "Be Vietnam Pro",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input[type=range]{padding:0;border:0;accent-color:var(--navy)}
+input[type=checkbox]{width:auto;accent-color:var(--navy);transform:scale(1.2);margin-right:9px}
+input[type=file]{padding:8px}
+.chk{display:flex;align-items:center;font-weight:500;margin:0}
+.chks{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
+button{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff}button.pri:hover{background:#18236a}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.note{font-size:13px;color:var(--mute)}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-.status{border-left:4px solid var(--slate);padding:8px 12px;background:var(--panel);margin-bottom:14px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 16px}
+.note{font-size:14px;color:var(--mute)}
+details.adv{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;color:var(--acc)}
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:8px}
+.res{padding:34px 0 46px}
+.status{border-left:4px solid var(--navy);border-radius:8px;padding:10px 14px;background:var(--soft);margin-bottom:14px;font-size:15px}
 .status.err{border-color:var(--red)}
-.bar{height:6px;background:var(--line);margin-top:6px}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.tools select{width:auto}
-.seg button{border-right-width:0}.seg button:last-child{border-right-width:1px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.cards{display:grid;gap:0}
-.card{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
-.score{font:600 26px "Source Serif 4",Georgia,serif;color:var(--red);text-align:center;line-height:1}
-.score small{display:block;font:12px Inter,sans-serif;color:var(--mute);margin-top:4px}
-.meta{color:var(--mute);font-size:14px;margin:2px 0 8px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.tag{font-size:13px;padding:2px 8px;border:1px solid var(--line)}
-.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.vn{border-color:var(--red);color:var(--red)}.tag.hd{background:var(--slate);color:var(--bg);border-color:var(--slate)}
-.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;font-size:14px}
-.mini div{display:flex;align-items:center;gap:8px}.mini span{flex:none;width:92px;color:var(--mute)}
-.mini b{flex:1;height:8px;background:var(--line);position:relative}.mini b i{position:absolute;inset:0 auto 0 0;background:var(--slate)}
-.cardlinks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px}
-.cardlinks button{min-height:36px;font-size:14px;padding:0 10px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600}
+.bar{height:6px;background:var(--line);margin-top:8px;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.tools{position:sticky;top:58px;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tools select{width:auto}.grow{flex:1}
+.seg button{border-radius:0;border-right-width:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-right-width:1.5px;border-radius:0 9px 9px 0}.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;background:var(--bg)}
+.card:hover{border-color:var(--acc)}
+.score{font-size:28px;font-weight:750;color:var(--acc);text-align:center;line-height:1;background:var(--nsoft);border-radius:10px;padding:12px 0;align-self:start}
+.score small{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:4px}
+.meta{color:var(--mute);font-size:14px;margin:3px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:99px}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}.tag.vn{border-color:var(--red);color:var(--red)}.tag.hd{border-radius:8px;background:var(--gsoft);color:light-dark(#6b4f0f,#f3d27c);border-color:var(--gold)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px;font-size:13.5px}
+.mini div{display:grid;gap:3px}.mini span{color:var(--mute)}
+.mini b{height:7px;background:var(--line);border-radius:9px;position:relative;overflow:hidden}.mini b i{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:9px}
+.cardlinks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.cardlinks button{min-height:36px;font-size:14px;padding:0 12px}.btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;background:var(--soft)}
 .scroll{overflow-x:auto}
-.empty{padding:40px 0;color:var(--mute)}
-.empty ol{padding-left:20px}
-footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:14px;color:var(--mute)}
-pre{white-space:pre-wrap;background:var(--panel);padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
-dialog{border:1px solid var(--ink);background:var(--bg);color:var(--ink);max-width:760px;width:calc(100% - 24px);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+.empty{padding:8px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+.steps div{background:var(--soft);border-radius:12px;padding:18px}
+.steps b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;margin-bottom:10px}
+.steps p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.band{background:var(--soft);border-top:1px solid var(--line);padding:42px 0}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.cov{display:grid;gap:12px;margin:18px 0}
+.cov div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.cov i{height:12px;background:var(--line);border-radius:9px;position:relative;overflow:hidden}.cov i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--gold);border-radius:9px}
+.cov b{font-weight:600;font-size:14px}
+.rules{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.rules li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.rules b{display:block;color:var(--acc)}
+footer{background:light-dark(#101B33,#070b14);color:#c9d0e0;padding:36px 0 44px;font-size:14.5px}
+footer a{color:#f3d27c}footer h3{color:#fff;margin-bottom:6px}
+.fgrid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:9px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);max-width:760px;width:calc(100% - 24px);padding:22px}
+dialog::backdrop{background:rgba(16,27,51,.5)}
 .hide{display:none!important}
-@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.score{text-align:left}.grid2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.hero-in,.ingrid,.dgrid,.agrid,.fgrid2{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:6px}.nav{display:none}.back{margin-left:auto}.hero{padding-bottom:84px}}
+@media(max-width:600px){.wrap{width:calc(100% - 28px)}.panel{padding:18px 16px}.fgrid,.steps{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:minmax(0,1fr)}.score{display:flex;gap:6px;align-items:baseline;justify-content:center}.mini{grid-template-columns:minmax(0,1fr)}.cov div{grid-template-columns:minmax(0,1fr) auto}.cov i{grid-column:1/-1;grid-row:2}.btns{margin-left:0}.tools{top:52px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="wrap">
-<div class="row" style="justify-content:space-between"><span class="tab">Công cụ cho nhà khoa học Việt Nam</span><a href="https://vuzebrafishlab.github.io/" style="font-size:14px">← Zebrafish Lab</a></div>
-<h1>Chọn tạp chí phù hợp cho bản thảo</h1>
-<p>Dán tiêu đề và tóm tắt. Công cụ tìm các bài đã đăng có nội dung gần nhất trong cơ sở dữ liệu mở OpenAlex, gom theo tạp chí, rồi xếp hạng theo độ khớp chủ đề, mức trích dẫn và phí đăng bài. Mọi con số đều lấy trực tiếp từ nguồn và có ghi nguồn; công cụ không tự tạo số liệu.</p>
+<header class="top"><div class="wrap">
+<a class="brand" href="https://vuzebrafishlab.github.io/"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12c6-9 18-10 26-3l9-6v18l-9-6c-8 7-20 6-26-3z" fill="currentColor"/><circle cx="10" cy="10" r="1.6" fill="#fff"/></svg><span>Zebrafish Lab</span></a>
+<nav class="nav"><a href="#tim">Tìm tạp chí</a><a href="#ket-qua">Kết quả</a><a href="#danh-muc">Danh mục HĐGSNN</a><a href="#nguon">Nguồn dữ liệu</a></nav>
+<a class="back" href="https://vuzebrafishlab.github.io/aiagent/">← Trang AI agent</a>
 </div></header>
 
-<div class="wrap"><main>
-<form class="side" id="f">
-<div class="box">
-<h2>Bản thảo</h2>
-<label for="ti">Tiêu đề <small>(nên dùng tiếng Anh)</small></label>
-<input id="ti" autocomplete="off">
-<label for="ab">Tóm tắt <small id="wc">0 từ</small></label>
-<textarea id="ab"></textarea>
-<label for="kw">Từ khóa chính <small>(cách nhau bằng dấu phẩy; để trống thì tự rút từ tiêu đề và tóm tắt)</small></label>
-<input id="kw" autocomplete="off">
-<div class="row" style="margin-top:14px">
-<button class="pri" id="go" type="submit">Tìm tạp chí</button>
-<button type="button" id="sample">Nạp ví dụ</button>
-<button type="button" id="clr">Xóa</button>
+<section class="hero"><div class="wrap hero-in">
+<div>
+<h1>Chọn tạp chí phù hợp cho bản thảo</h1>
+<p class="lead">Dán tiêu đề và tóm tắt. Công cụ tìm các bài đã đăng có nội dung gần nhất trên OpenAlex, gom theo tạp chí, rồi xếp hạng theo độ khớp chủ đề, mức trích dẫn, phí đăng bài và điểm của Hội đồng Giáo sư nhà nước. Mọi con số lấy trực tiếp từ nguồn, không tự tạo.</p>
+<div class="srcs"><span>OpenAlex</span><span>DOAJ</span><span>SCImago</span><span>HĐGSNN 2024</span></div>
 </div>
-<p class="note">Mẹo: nhấn Ctrl+Enter để tìm.</p>
+<div class="figs">
+<div><b>1.231</b><span>mã ISSN trong danh mục HĐGSNN 2024 đã nạp sẵn</span></div>
+<div><b>4</b><span>hội đồng: Sinh học, CN-TY-TS, Nông nghiệp – Lâm nghiệp, Hóa học – CNTP</span></div>
+<div><b>540</b><span>tạp chí quốc tế ở Phụ lục 1 ngành Chăn nuôi – Thú y – Thủy sản</span></div>
 </div>
+</div></section>
 
-<div class="box">
-<h2>Bộ lọc</h2>
-<label for="apc">Phí đăng bài (APC)</label>
-<select id="apc">
-<option value="all">Tất cả</option>
-<option value="free">Không phải trả phí (OA kim cương và tạp chí thuê bao)</option>
-<option value="diamond">Chỉ OA kim cương (truy cập mở, không APC)</option>
-<option value="oa">Chỉ truy cập mở (kể cả có APC)</option>
-</select>
-<div class="grid2">
+<form id="f" class="wrap">
+<section class="panel" id="tim">
+<div class="ph"><h2>Bản thảo của bạn</h2><span class="note">Nên nhập tiếng Anh để khớp với cơ sở dữ liệu quốc tế</span></div>
+<div class="ingrid">
+<div class="incol">
+<label for="ti">Tiêu đề</label>
+<input id="ti" autocomplete="off" placeholder="Ví dụ: Sulforaphane protects zebrafish larvae against arsenic toxicity via Nrf2">
+<label for="ab">Tóm tắt <small id="wc">0 từ</small></label>
+<textarea id="ab" placeholder="Dán tóm tắt (abstract) vào đây"></textarea>
+</div>
+<div class="incol side">
+<label for="kw">Từ khóa chính <small>(phẩy ngăn cách; để trống thì tự rút)</small></label>
+<input id="kw" autocomplete="off" placeholder="zebrafish, Nrf2, oxidative stress">
+<label for="hdc">Hội đồng giáo sư của bạn</label>
+<select id="hdc"><option value="">Tất cả hội đồng đã nạp</option><option>Sinh học</option><option>Chăn nuôi – Thú y – Thủy sản</option><option>Nông nghiệp – Lâm nghiệp</option><option>Hóa học – CNTP</option></select>
+<div class="acts">
+<button class="pri" id="go" type="submit">Tìm tạp chí</button>
+<div class="row"><button type="button" id="sample">Nạp ví dụ</button><button type="button" id="clr">Xóa</button></div>
+<p class="note">Mẹo: Ctrl+Enter để tìm. Mỗi lần tìm mất khoảng 20 giây.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="panel filt">
+<div class="ph"><h2>Bộ lọc</h2><span class="note">Đổi bộ lọc sau khi tìm, kết quả cập nhật ngay</span></div>
+<div class="fgrid">
+<div><label for="apc">Phí đăng bài (APC)</label>
+<select id="apc"><option value="all">Tất cả</option><option value="free">Không phải trả phí</option><option value="diamond">Chỉ OA kim cương</option><option value="oa">Chỉ truy cập mở</option></select></div>
 <div><label for="yr">Bài đăng từ năm</label>
 <select id="yr"><option>2022</option><option selected>2020</option><option>2017</option><option value="">Không giới hạn</option></select></div>
 <div><label for="maxapc">APC tối đa (USD)</label><input id="maxapc" type="number" min="0" step="100" placeholder="Không giới hạn"></div>
+<div><label for="qt">Hạng Scimago</label>
+<select id="qt"><option value="">Tất cả</option><option>Q1</option><option value="Q2">Q1–Q2</option><option value="Q3">Q1–Q3</option></select></div>
+<div><label for="ex">Loại tên chứa</label><input id="ex" placeholder="letters, reports" autocomplete="off"></div>
 </div>
-<label for="qt">Phân hạng Scimago <small>(cần nhập file Scimago)</small></label>
-<select id="qt"><option value="">Tất cả</option><option>Q1</option><option value="Q2">Q1–Q2</option><option value="Q3">Q1–Q3</option></select>
-<label for="ex">Loại tạp chí có tên chứa <small>(phẩy ngăn cách)</small></label>
-<input id="ex" placeholder="ví dụ: letters, reports" autocomplete="off">
+<div class="chks">
 <label class="chk"><input type="checkbox" id="vnonly">Chỉ tạp chí xuất bản tại Việt Nam</label>
-<label for="hdc">Hội đồng giáo sư của bạn <small>(danh mục 2024)</small></label>
-<select id="hdc"><option value="">Tất cả hội đồng đã nạp</option><option>Sinh học</option><option>Chăn nuôi – Thú y – Thủy sản</option><option>Nông nghiệp – Lâm nghiệp</option><option>Hóa học – CNTP</option></select>
-<label class="chk"><input type="checkbox" id="hdonly">Chỉ tạp chí có trong danh mục tính điểm</label>
+<label class="chk"><input type="checkbox" id="hdonly">Chỉ tạp chí được HĐGSNN tính điểm</label>
 <label class="chk"><input type="checkbox" id="doaj" checked>Tra thêm DOAJ (APC, thời gian xuất bản)</label>
 </div>
-
-<div class="box">
-<h2>Trọng số xếp hạng</h2>
+<details class="adv"><summary>Tùy chỉnh nâng cao: trọng số, Scimago, khóa API</summary>
+<div class="agrid">
+<div><h3>Trọng số xếp hạng</h3>
 <label for="w1">Độ khớp chủ đề <small id="w1v"></small></label><input type="range" id="w1" min="0" max="100" value="55">
 <label for="w2">Mức trích dẫn <small id="w2v"></small></label><input type="range" id="w2" min="0" max="100" value="25">
 <label for="w3">Chi phí thấp <small id="w3v"></small></label><input type="range" id="w3" min="0" max="100" value="20">
 </div>
-
-<div class="box">
-<h2>Dữ liệu bổ sung</h2>
-<details open><summary>Danh mục điểm HĐGSNN</summary>
-<p class="note"><b>Đã nạp sẵn</b> danh mục năm 2024 (kèm Quyết định số 25/QĐ-HĐGSNN ngày 05/7/2024) của 4 hội đồng: Sinh học (69 tạp chí trong nước), Chăn nuôi – Thú y – Thủy sản (28 tạp chí trong nước và 540 tạp chí quốc tế ở Phụ lục 1), Nông nghiệp – Lâm nghiệp (51), Hóa học – CNTP (61). Tạp chí trong nước được chép tay từ bản scan; Phụ lục 1 được đọc bằng OCR và chỉ giữ ISSN đã đối chiếu khớp tên trên OpenAlex (khoảng 80 dòng không đối chiếu được nên chưa đưa vào). ISSN giữ đúng như văn bản, kể cả vài mã văn bản ghi chưa chuẩn. Luôn đối chiếu lại với văn bản gốc trước khi dùng cho hồ sơ.</p>
-<details><summary>Quy tắc tính điểm bài trên tạp chí quốc tế</summary><ul class="note">
-<li><b>Sinh học:</b> nửa đầu Q1 (Scimago), IF ≥ 2 và ≥ 20 trích dẫn: 0–3,0; Q1, Q2: 0–2,0; Q3, Q4: 0–1,5; tạp chí quốc tế khác: 0–1,0 (online), 0–0,75 (không online).</li>
-<li><b>Chăn nuôi – Thú y – Thủy sản:</b> tạp chí trong Phụ lục 1: Q1 tối đa 3,0; Q2 2,5; Q3 2,0; Q4 1,5. Tạp chí Scimago/ISI/Scopus không có trong Phụ lục 1 nhưng đúng ngành: tối đa 1,5. Tạp chí quốc tế khác: 0–1,0 (online), 0–0,75. Hạng Q tính theo năm xuất bản bài.</li>
-<li><b>Nông nghiệp – Lâm nghiệp:</b> WoS, Scopus Q1 (IF ≥ 2): 3,0; Q2–Q4: 0–2,0; khác: 0–1,0 (online), 0–0,75.</li>
-<li><b>Hóa học – CNTP:</b> SCIE (IF ≥ 2,0): 0–3,0; SCIE (IF &lt; 2,0): 0–2,0; SCIE, Scopus (IF &lt; 1,0): 0–1,5; khác: 0–1,0 (online), 0–0,75.</li>
-</ul></details>
-<p class="note">Có thể nạp thêm danh mục khác. Danh mục chính thức năm 2024 (PDF theo từng hội đồng) có tại <a href="https://daibieunhandan.vn/danh-muc-tap-chi-khoa-hoc-duoc-tinh-diem-xet-giao-su-pho-giao-su-nam-2024-10341299.html" target="_blank" rel="noopener">trang công bố danh mục 2024</a>, ví dụ <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_1-hdgsln-cn-ty-ts-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Chăn nuôi – Thú y – Thủy sản</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_18-hdgsn-sinh-hoc-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Sinh học</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_17-hdgsln-nong-nghiep-ln-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Nông nghiệp – Lâm nghiệp</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_9-hdgsln-hoa-hoc-cntp-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Hóa học – Công nghệ thực phẩm</a>. Luôn đối chiếu năm danh mục mới nhất trên trang của HĐGSNN.</p>
-<p class="note">Nạp thêm bằng file CSV hoặc dán trực tiếp, mỗi dòng: <code>ISSN;Tên tạp chí;Điểm;Hội đồng</code> (dấu chấm phẩy, phẩy hoặc tab đều được).</p>
-<input type="file" id="hdfile" accept=".csv,.txt,.tsv">
-<textarea id="hdtext" style="min-height:80px;margin-top:8px" placeholder="1859-0039;Tạp chí ví dụ;0-1;Sinh học"></textarea>
-<div class="row" style="margin-top:8px"><button type="button" id="hdload">Nạp thêm</button><button type="button" id="hdclear">Xóa phần nạp thêm</button></div>
-<p class="note" id="hdstat"></p>
-</details>
-<details><summary>Phân hạng Scimago (Q1–Q4, SJR)</summary>
-<p class="note">Tải file CSV của năm mới nhất tại <a href="https://www.scimagojr.com/journalrank.php" target="_blank" rel="noopener">scimagojr.com/journalrank.php</a> (nút Download data), rồi chọn file ở đây. Dữ liệu được lưu trong trình duyệt của bạn.</p>
+<div><h3>Phân hạng Scimago (Q1–Q4, SJR)</h3>
+<p class="note">Tải file CSV năm mới nhất tại <a href="https://www.scimagojr.com/journalrank.php" target="_blank" rel="noopener">scimagojr.com</a> (nút Download data), rồi chọn file ở đây. Dữ liệu chỉ lưu trong trình duyệt của bạn.</p>
 <input type="file" id="sjfile" accept=".csv,.txt">
-<div class="row" style="margin-top:8px"><button type="button" id="sjclear">Xóa</button></div>
+<div class="row" style="margin-top:8px"><button type="button" id="sjclear">Xóa dữ liệu Scimago</button></div>
 <p class="note" id="sjstat"></p>
-</details>
-<details><summary>Khóa API OpenAlex (tùy chọn)</summary>
-<p class="note">Không cần khóa vẫn dùng được, nhưng hạn mức theo ngày thấp hơn. Khóa miễn phí đăng ký tại <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org</a>. Khóa chỉ lưu trong trình duyệt này.</p>
-<input id="oakey" type="password" autocomplete="off">
-</details>
 </div>
+<div><h3>Khóa API OpenAlex</h3>
+<p class="note">Không bắt buộc. Có khóa miễn phí thì được tìm nhiều lần hơn mỗi ngày. Đăng ký tại <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org</a>. Khóa chỉ lưu trong trình duyệt này.</p>
+<input id="oakey" type="password" autocomplete="off" aria-label="Khóa API OpenAlex">
+</div>
+</div>
+</details>
+</section>
 </form>
 
-<section>
+<section class="wrap res" id="ket-qua">
 <div id="st" class="status hide" role="status"><span id="stt"></span><div class="bar"><i id="stb"></i></div></div>
 <div class="tools hide" id="tools">
 <div class="seg row" style="gap:0"><button type="button" data-v="cards" aria-pressed="true">Thẻ</button><button type="button" data-v="table" aria-pressed="false">Bảng</button><button type="button" data-v="saved" aria-pressed="false">Đã lưu (<span id="nsv">0</span>)</button></div>
-<label for="so" class="hide">Sắp xếp</label>
 <select id="so" aria-label="Sắp xếp">
-<option value="score">Điểm tổng hợp</option><option value="fit">Độ khớp chủ đề</option><option value="cite">Trích dẫn TB 2 năm</option><option value="h">Chỉ số h</option><option value="apc">APC thấp đến cao</option><option value="speed">Xuất bản nhanh (DOAJ)</option><option value="hd">Điểm HĐGSNN</option><option value="name">Tên A–Z</option>
+<option value="score">Sắp xếp: điểm tổng hợp</option><option value="fit">Độ khớp chủ đề</option><option value="cite">Trích dẫn TB 2 năm</option><option value="h">Chỉ số h</option><option value="apc">APC thấp đến cao</option><option value="speed">Xuất bản nhanh (DOAJ)</option><option value="hd">Điểm HĐGSNN</option><option value="name">Tên A–Z</option>
 </select>
-<button type="button" id="csv">Tải CSV</button><button type="button" id="copy">Sao chép bảng</button>
 <span class="note" id="cnt"></span>
+<span class="grow"></span>
+<button type="button" id="csv">Tải CSV</button><button type="button" id="copy">Sao chép bảng</button>
 </div>
 <div id="out"><div class="empty">
-<h3>Cách dùng</h3>
-<ol>
-<li>Dán tiêu đề và tóm tắt (tiếng Anh cho kết quả tốt nhất). Thêm 3–6 từ khóa chính nếu muốn kết quả sát hơn.</li>
-<li>Chọn bộ lọc: tạp chí không thu phí, chỉ tạp chí trong nước, năm đăng bài.</li>
-<li>Nhấn Tìm tạp chí. Công cụ đọc vài nghìn bài liên quan trên OpenAlex, gom theo tạp chí và chấm điểm.</li>
-<li>Mở trang chủ tạp chí để kiểm tra phạm vi (scope), phí và hướng dẫn tác giả trước khi nộp.</li>
-<li>Chọn hội đồng giáo sư của bạn để xem điểm theo danh mục 2024 đã nạp sẵn; nhập file Scimago nếu cần hạng Q.</li>
-</ol>
+<h2>Cách công cụ làm việc</h2>
+<div class="steps">
+<div><b>1</b><h3>Tìm bài tương tự</h3><p>Từ khóa trong tiêu đề và tóm tắt được dùng để tìm các bài đã đăng trên cơ sở dữ liệu mở OpenAlex.</p></div>
+<div><b>2</b><h3>Gom theo tạp chí</h3><p>Tạp chí nào đăng nhiều bài cùng chủ đề thì độ khớp cao. Tìm riêng thêm tạp chí trong nước và nơi tác giả Việt Nam hay đăng.</p></div>
+<div><b>3</b><h3>Chấm điểm và đối chiếu</h3><p>Ghép thêm trích dẫn, chỉ số h, APC, DOAJ và điểm HĐGSNN 2024. Bạn đổi trọng số và bộ lọc tùy mục tiêu.</p></div>
+<div><b>4</b><h3>Kiểm tra trước khi nộp</h3><p>Mở trang tạp chí để đọc phạm vi, phí và hướng dẫn tác giả. Soạn nhanh thư gửi biên tập ngay trong kết quả.</p></div>
+</div>
 <p class="note">Điểm tổng hợp chỉ là gợi ý để rút gọn danh sách. Quyết định nộp luôn cần đọc scope và vài bài gần đây của tạp chí.</p>
 </div></div>
 </section>
-</main></div>
 
-<footer><div class="wrap">
-<p><b>Nguồn dữ liệu.</b> Bài báo, tạp chí, APC niêm yết, chỉ số h và trích dẫn trung bình 2 năm: <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0). Trạng thái APC và thời gian từ nộp đến xuất bản: <a href="https://doaj.org" target="_blank" rel="noopener">DOAJ</a>. Phân hạng Q và SJR: file <a href="https://www.scimagojr.com" target="_blank" rel="noopener">SCImago</a> do người dùng nhập. Điểm HĐGSNN: danh mục năm 2024 kèm <a href="https://daibieunhandan.vn/danh-muc-tap-chi-khoa-hoc-duoc-tinh-diem-xet-giao-su-pho-giao-su-nam-2024-10341299.html" target="_blank" rel="noopener">Quyết định 25/QĐ-HĐGSNN ngày 05/7/2024</a> (4 hội đồng), cùng danh mục người dùng nạp thêm.</p>
-<p><b>Lưu ý.</b> "Trích dẫn TB 2 năm" của OpenAlex gần với cách tính hệ số ảnh hưởng nhưng không phải Impact Factor chính thức của Clarivate. APC có thể đã thay đổi; hãy kiểm tra trên trang tạp chí. Tạp chí không có trong DOAJ và không có APC trên OpenAlex được ghi là "chưa rõ". Hãy cảnh giác với tạp chí săn mồi: kiểm tra tạp chí trên DOAJ, Scopus hoặc Web of Science.</p>
+<section class="band" id="danh-muc"><div class="wrap dgrid">
+<div>
+<h2>Danh mục tạp chí được tính điểm HĐGSNN 2024</h2>
+<p>Đã nạp sẵn danh mục kèm <a href="https://daibieunhandan.vn/danh-muc-tap-chi-khoa-hoc-duoc-tinh-diem-xet-giao-su-pho-giao-su-nam-2024-10341299.html" target="_blank" rel="noopener">Quyết định số 25/QĐ-HĐGSNN ngày 05/7/2024</a> của 4 hội đồng.</p>
+<div class="cov">
+<div><span>Sinh học</span><i style="--w:12%"></i><b>69 trong nước</b></div>
+<div><span>Chăn nuôi – Thú y – Thủy sản</span><i style="--w:100%"></i><b>28 trong nước · 540 quốc tế</b></div>
+<div><span>Nông nghiệp – Lâm nghiệp</span><i style="--w:9%"></i><b>51 trong nước</b></div>
+<div><span>Hóa học – CNTP</span><i style="--w:11%"></i><b>61 trong nước</b></div>
+</div>
+<p class="note">Tạp chí trong nước được chép tay từ bản scan. Phụ lục 1 được đọc bằng OCR và chỉ giữ ISSN đã đối chiếu khớp tên trên OpenAlex; khoảng 80 dòng không đối chiếu được nên chưa đưa vào. ISSN giữ đúng như văn bản, kể cả vài mã văn bản ghi chưa chuẩn. Luôn đối chiếu với văn bản gốc trước khi dùng cho hồ sơ. Bản gốc: <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_18-hdgsn-sinh-hoc-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Sinh học</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_1-hdgsln-cn-ty-ts-dmtc-2024_0001.pdf" target="_blank" rel="noopener">CN-TY-TS</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_17-hdgsln-nong-nghiep-ln-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Nông nghiệp – Lâm nghiệp</a>, <a href="https://dbnd.1cdn.vn/attachments/2024/07/10/cdn-daibieunhandan-vn_9-hdgsln-hoa-hoc-cntp-dmtc-2024_0001.pdf" target="_blank" rel="noopener">Hóa học – CNTP</a>.</p>
+</div>
+<div>
+<h3>Quy tắc tính điểm bài trên tạp chí quốc tế</h3>
+<ul class="rules">
+<li><b>Sinh học</b> Nửa đầu Q1 Scimago, IF ≥ 2 và ≥ 20 trích dẫn: 0–3,0. Q1, Q2: 0–2,0. Q3, Q4: 0–1,5. Tạp chí quốc tế khác: 0–1,0 (online), 0–0,75 (không online).</li>
+<li><b>Chăn nuôi – Thú y – Thủy sản</b> Phụ lục 1: Q1 tối đa 3,0; Q2 2,5; Q3 2,0; Q4 1,5. Scimago/ISI/Scopus ngoài Phụ lục 1 nhưng đúng ngành: tối đa 1,5. Khác: 0–1,0 (online), 0–0,75. Hạng Q tính theo năm xuất bản bài.</li>
+<li><b>Nông nghiệp – Lâm nghiệp</b> WoS, Scopus Q1 (IF ≥ 2): 3,0. Q2–Q4: 0–2,0. Khác: 0–1,0 (online), 0–0,75.</li>
+<li><b>Hóa học – CNTP</b> SCIE (IF ≥ 2,0): 0–3,0. SCIE (IF &lt; 2,0): 0–2,0. SCIE, Scopus (IF &lt; 1,0): 0–1,5. Khác: 0–1,0 (online), 0–0,75.</li>
+</ul>
+<details class="adv"><summary>Nạp thêm danh mục khác</summary>
+<p class="note">File CSV hoặc dán trực tiếp, mỗi dòng: <code>ISSN;Tên tạp chí;Điểm;Hội đồng</code> (chấm phẩy, phẩy hoặc tab đều được).</p>
+<input type="file" id="hdfile" accept=".csv,.txt,.tsv" aria-label="File danh mục">
+<textarea id="hdtext" style="min-height:80px;margin-top:8px" placeholder="1859-0039;Tạp chí ví dụ;0-1;Sinh học" aria-label="Dán danh mục"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="hdload">Nạp thêm</button><button type="button" id="hdclear">Xóa phần nạp thêm</button></div>
+</details>
+<p class="note" id="hdstat"></p>
+</div>
+</div></section>
+
+<footer id="nguon"><div class="wrap fgrid2">
+<div><h3>Nguồn dữ liệu</h3><p>Bài báo, tạp chí, APC niêm yết, chỉ số h và trích dẫn trung bình 2 năm: <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0). Trạng thái APC và thời gian từ nộp đến xuất bản: <a href="https://doaj.org" target="_blank" rel="noopener">DOAJ</a>. Hạng Q và SJR: file <a href="https://www.scimagojr.com" target="_blank" rel="noopener">SCImago</a> do bạn nạp. Điểm HĐGSNN: danh mục 2024 (Quyết định 25/QĐ-HĐGSNN), cùng danh mục bạn nạp thêm.</p></div>
+<div><h3>Lưu ý</h3><p>"Trích dẫn TB 2 năm" của OpenAlex gần với cách tính hệ số ảnh hưởng nhưng không phải Impact Factor chính thức của Clarivate. APC có thể đã thay đổi; hãy kiểm tra trên trang tạp chí. Tạp chí không có trong DOAJ và không có APC trên OpenAlex được ghi là "chưa rõ". Hãy cảnh giác với tạp chí săn mồi.</p></div>
+<div><h3>Zebrafish Lab</h3><p>Phòng Công nghệ sinh học Thủy sản. Công cụ chạy hoàn toàn trong trình duyệt, không lưu bản thảo của bạn lên máy chủ nào.</p><p><a href="https://vuzebrafishlab.github.io/">vuzebrafishlab.github.io</a></p></div>
 </div></footer>
 
 <dialog id="dlg"><h3 id="dlgt">Thư gửi tổng biên tập</h3>
@@ -394,7 +457,7 @@ function card(r){
  <div class="mini"><div><span>Khớp chủ đề</span>${pb(r.fit)}</div><div><span>Trích dẫn</span>${pb(r.imp)}</div><div><span>Chi phí thấp</span>${pb(r.cheap)}</div></div>
  <p class="meta" style="margin-top:8px">${r.n} bài khớp chủ đề · Trích dẫn TB 2 năm: ${r.cite==null?'—':esc(r.cite.toFixed(2))} · Chỉ số h: ${r.h??'—'} · APC: ${esc(apcText(r))}${r.weeks?' · Nộp đến xuất bản ~'+esc(r.weeks)+' tuần (DOAJ)':''}</p>
  <div class="cardlinks">${r.home?`<a href="${esc(r.home)}" target="_blank" rel="noopener">Trang tạp chí</a>`:''}<a href="${esc(r.oaUrl)}" target="_blank" rel="noopener">OpenAlex</a>${r.doaj?`<a href="${esc(r.doaj)}" target="_blank" rel="noopener">DOAJ</a>`:''}${r.issns[0]?`<a href="https://portal.issn.org/resource/ISSN/${esc(r.issns[0])}" target="_blank" rel="noopener">ISSN Portal</a>`:''}
- <button type="button" data-save="${esc(r.id)}">${sv?'Bỏ lưu':'Lưu'}</button><button type="button" data-cl="${esc(r.id)}">Soạn thư gửi biên tập</button></div>
+ <span class="btns"><button type="button" data-save="${esc(r.id)}">${sv?'Bỏ lưu':'Lưu'}</button><button type="button" data-cl="${esc(r.id)}">Soạn thư gửi biên tập</button></span></div>
  </div></article>`;
 }
 
@@ -412,7 +475,7 @@ function render(){
  if(!L.length){$('out').innerHTML='<p class="empty">Không có tạp chí nào thỏa bộ lọc. Hãy nới bộ lọc.</p>';return}
  if(view==='table'){
   $('out').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${['Điểm','Tạp chí','Khớp','Trích dẫn 2 năm','h','APC','DOAJ','HĐGSNN','Scimago'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr><td>${r.score}</td><td>${r.home?`<a href="${esc(r.home)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.country==='VN'?' <span class="tag vn">VN</span>':''}</td><td>${r.n}</td><td>${r.cite==null?'—':r.cite.toFixed(2)}</td><td>${r.h??'—'}</td><td>${esc(apcText(r))}</td><td>${r.inDOAJ?'Có':'—'}</td><td>${esc(hdShort(r))||'—'}</td><td>${r.sj?esc(r.sj.q):'—'}</td></tr>`).join('')}</tbody></table></div>`;
- }else $('out').innerHTML=L.map(card).join('');
+ }else $('out').innerHTML='<div class="cards">'+L.map(card).join('')+'</div>';
 }
 
 function toCsv(L,sep){return [COLS.map(c=>c[0]),...L.map(r=>COLS.map(c=>c[1](r)))].map(row=>row.map(v=>{v=String(v??'');return /[",;\n\t]/.test(v)&&sep!=='\t'?'"'+v.replace(/"/g,'""')+'"':v}).join(sep)).join('\n')}
