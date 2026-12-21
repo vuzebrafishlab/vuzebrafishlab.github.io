@@ -268,17 +268,24 @@ const OA='https://api.openalex.org';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const normIssn=s=>{const d=String(s||'').toUpperCase().replace(/[^0-9X]/g,'');return d.length===8?d.slice(0,4)+'-'+d.slice(4):''};
 
-const STOP=new Set('a an and are as at be been being between both but by can could did do does during each either for from had has have having here how however in into is it its itself may might more most much must no nor not of on or our out over own same should so some such than that the their them then there these they this those through thus to too under until up upon very was we were what when where whether which while who whom why will with within without would also using used use based study studies result results show showed shown suggest suggests suggested found among after before two three one new however further total significant significantly respectively compared via whereas thereby our present paper research investigated investigate evaluated evaluate analysis analyzed effect effects role potential approach data method methods conclusion conclusions aim aimed revealed increase increased decrease decreased high higher low lower level levels different various several including well may however known first findings may important provide provides'.split(' '));
+const STOP=new Set('a an and are as at be been being between both but by can could did do does during each either for from had has have having here how however in into is it its itself may might more most much must no nor not of on or our out over own same should so some such than that the their them then there these they this those through thus to too under until up upon very was we were what when where whether which while who whom why will with within without would also using used use based study studies result results show showed shown suggest suggests suggested found among after before two three one new however further total significant significantly respectively compared via whereas thereby our present paper research investigated investigate evaluated evaluate analysis analyzed effect effects role potential approach data method methods conclusion conclusions aim aimed revealed increase increased decrease decreased high higher low lower level levels different various several including well may however known first findings may important provide provides like weeks days months hours per gave give gives similar fewer lowest highest number control medium strength half full total several other others requiring required verification confirmed collected propagated combining combined can whereas although against induced via protects protect protective protected response responses effects role roles mechanism mechanisms novel obtained observed examined determined assessed measured treatment treated group groups'.split(' '));
 
-function keyTerms(text,n){
- const words=(text.toLowerCase().match(/[a-zà-ỹđ0-9][a-zà-ỹđ0-9\-]{2,}/g)||[]).filter(w=>!STOP.has(w)&&!/^\d+$/.test(w));
- const f={};words.forEach(w=>f[w]=(f[w]||0)+1);
- const bi={};for(let i=0;i<words.length-1;i++){const b=words[i]+' '+words[i+1];bi[b]=(bi[b]||0)+1}
+function toks(t){return (t.toLowerCase().replace(/[-–\/]/g,' ').match(/[a-zà-ỹđ0-9]+/g)||[])}
+const okw=w=>w.length>=3&&!STOP.has(w)&&!/\d/.test(w);
+function keyTerms(text,n,title){
+ // tần suất từ đơn: từ trong tiêu đề được nhân 3; cụm hai từ phải lặp lại ít nhất 2 lần
+ const T=toks(title||''),A=toks(text),f={},bi={};
+ const add=(L,w)=>{L.filter(okw).forEach(x=>f[x]=(f[x]||0)+w)};add(T,3);add(A,1);
+ for(const L of [T,A])for(let i=0;i<L.length-1;i++)if(okw(L[i])&&okw(L[i+1])){const b=L[i]+' '+L[i+1];bi[b]=(bi[b]||0)+1}
  const big=Object.entries(bi).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);
  const used=new Set(big.join(' ').split(' '));
  const uni=Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).map(e=>e[0]).filter(w=>!used.has(w));
- return [...big,...uni].slice(0,n);
+ const inT=new Set(T);
+ const all=[...big,...uni].slice(0,Math.max(n,10));
+ const first=all.filter(t=>t.split(' ').some(w=>inT.has(w)));
+ return [...first,...all.filter(t=>!first.includes(t))].slice(0,n);
 }
+function orderTerms(title,abs){return keyTerms(abs,10,title)}
 
 let busy=false,results=[],view='cards',saved=store.get('tc_saved',{}),hd=store.get('tc_hd2',{}),sj=null;
 let HD={};try{HD=JSON.parse(document.getElementById('hdgsnn').textContent)}catch{}
@@ -298,9 +305,13 @@ async function oa(path,params){
 }
 const clean=s=>s.replace(/[,|:()"!]/g,' ').replace(/\s+/g,' ').trim();
 
-async function groupSources(query,extra){
+async function countWorks(term){
+ const yr=$('yr').value;const fl=['title_and_abstract.search:'+clean(term)];if(yr)fl.push('from_publication_date:'+yr+'-01-01');
+ const j=await oa('/works',{filter:fl.join(','),per_page:1,select:'id'});return j.meta?.count||0;
+}
+async function groupSources(query,extra,raw){
  const yr=$('yr').value;
- const fl=['title_and_abstract.search:'+clean(query),'primary_location.source.type:journal','type:article|review'];
+ const fl=['title_and_abstract.search:'+(raw?query.replace(/[,|:"!]/g,' ').replace(/\s+/g,' ').trim():clean(query)),'primary_location.source.type:journal','type:article|review'];
  if(yr)fl.push('from_publication_date:'+yr+'-01-01');
  if(extra)fl.push(extra);
  const j=await oa('/works',{filter:fl.join(','),group_by:'primary_location.source.id'});
@@ -314,19 +325,28 @@ async function run(){
  busy=true;$('go').disabled=true;
  try{
   const userKw=kwRaw?kwRaw.split(/[,;]/).map(s=>s.trim()).filter(Boolean):[];
-  const auto=keyTerms(title+' '+title+' '+abs,6);
-  const terms=userKw.length?userKw:auto;
-  status('Đang tìm bài báo liên quan trên OpenAlex…',8);
-  // thử từ hẹp đến rộng để có đủ bài làm căn cứ
-  let pick=null,used=[];
-  for(const k of [terms.length,4,3,2]){
-   if(k>terms.length||k<1)continue;
-   const q=terms.slice(0,k);
-   const g=await groupSources(q.join(' '));
-   pick=g;used=q;
-   if(g.total>=40)break;
+  let terms=userKw.length?userKw:orderTerms(title,abs);
+  if(!terms.length){status('Không rút được từ khóa. Hãy nhập vài từ khóa tiếng Anh.',null,true);return}
+  // chọn dần từ khóa: chỉ giữ từ nào khi ghép vào vẫn còn đủ bài (bỏ tên loài, mã mẫu quá hiếm)
+  let chosen=[],last=0,tried=0;
+  for(const t of terms.slice(0,7)){
+   if(chosen.length>=4)break;
+   status(`Đang chọn từ khóa phù hợp… (${t})`,5+tried*3);tried++;
+   let c=0;try{c=await countWorks([...chosen,t].join(' '))}catch(e){if(/429/.test(e.message))throw e}
+   if(c>=40){chosen.push(t);last=c}
   }
-  if(!pick||!pick.groups.length){status('Không tìm thấy bài báo phù hợp. Hãy thử từ khóa tiếng Anh ngắn hơn.',null,true);return}
+  status('Đang tìm bài báo liên quan trên OpenAlex…',28);
+  let pick=null,used=[],best=null,bestUsed=[];
+  if(chosen.length){const g=await groupSources(chosen.join(' '));pick=g;used=chosen;best=g;bestUsed=chosen}
+  if(!pick&&terms.length>=2){
+   // nới thêm: bài có ít nhất hai trong ba từ khóa chính
+   const [a,b,c]=terms;
+   const q=c?`(${a} ${b}) OR (${a} ${c}) OR (${b} ${c})`:`${a} OR ${b}`;
+   try{const g=await groupSources(q,'',true);if(!best||g.total>best.total){best=g;bestUsed=c?[a,b,c]:[a,b]}if(g.total>=40){pick=g;used=bestUsed}}catch(e){}
+  }
+  if(!pick&&terms.length===1){const g=await groupSources(terms[0]);best=g;bestUsed=terms}
+  if(!pick&&best&&best.groups.length){pick=best;used=bestUsed}
+  if(!pick||!pick.groups.length){status(`Không tìm thấy bài báo phù hợp với từ khóa "${terms.join(', ')}". Hãy nhập 2–4 từ khóa tiếng Anh phổ biến hơn vào ô Từ khóa chính.`,null,true);return}
   status(`Tìm thấy ${pick.total.toLocaleString('vi-VN')} bài với từ khóa "${used.join(', ')}". Đang tìm thêm tạp chí có tác giả Việt Nam đăng chủ đề này…`,25);
   let vn={groups:[]};
   try{vn=await groupSources(used.slice(0,Math.max(2,used.length-1)).join(' '),'authorships.institutions.country_code:VN')}catch(e){}
@@ -363,7 +383,8 @@ async function run(){
   }
   results.forEach(classify);
   const q=used.join(', ');
-  status(`Xong. Căn cứ trên ${pick.total.toLocaleString('vi-VN')} bài báo khớp từ khóa "${q}"${$('yr').value?' từ năm '+$('yr').value:''}. Nguồn: OpenAlex${$('doaj').checked?', DOAJ':''}.`,null);
+  const skipped=userKw.length?userKw.filter(t=>!used.includes(t)):[];
+  status(`Xong. Căn cứ trên ${pick.total.toLocaleString('vi-VN')} bài báo khớp từ khóa "${q}"${$('yr').value?' từ năm '+$('yr').value:''}. Nguồn: OpenAlex${$('doaj').checked?', DOAJ':''}.${skipped.length?' Đã bỏ bớt từ khóa quá hẹp: '+skipped.join(', ')+'.':''}${userKw.length?'':' Từ khóa được tự chọn; nếu kết quả chưa sát, hãy nhập 2–4 từ khóa của bạn vào ô Từ khóa chính.'}`,null);
   $('tools').classList.remove('hide');
   render();
  }catch(e){
@@ -482,7 +503,7 @@ function toCsv(L,sep){return [COLS.map(c=>c[0]),...L.map(r=>COLS.map(c=>c[1](r))
 
 function letter(r,lang){
  const t=$('ti').value.trim()||'[Tiêu đề bản thảo]';
- const kw=($('kw').value.trim()||keyTerms($('ti').value+' '+$('ab').value,5).join(', '))||'[lĩnh vực]';
+ const kw=($('kw').value.trim()||keyTerms($('ab').value,5,$('ti').value).join(', '))||'[lĩnh vực]';
  if(lang==='vi')return `Kính gửi Ban Biên tập ${r.name},
 
 Chúng tôi trân trọng gửi bản thảo "${t}" để Quý Tạp chí xem xét đăng dưới dạng [bài nghiên cứu gốc].
