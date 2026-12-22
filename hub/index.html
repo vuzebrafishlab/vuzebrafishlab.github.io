@@ -402,6 +402,7 @@ dl.help dd{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
       <dt><code>van phong</code></dt><dd>Mở Văn phòng Agent nghiên cứu 3D (theo dõi 8 nhân viên AI).</dd>
       <dt><code>quy trinh</code></dt><dd>Mở mô phỏng quy trình chuyền tệp giữa 8 nhân viên AI.</dd>
       <dt><code>giam doc lab</code></dt><dd>Mở mô hình 3D Giám đốc Lab điều phối 9 agent con theo vòng đời đề tài.</dd>
+      <dt><code>chon tap chi</code></dt><dd>Mở công cụ chọn tạp chí cho bản thảo (OpenAlex, DOAJ, điểm HĐGSNN 2024).</dd>
       <dt><code>quy dinh</code></dt><dd>Nhảy tới mục quy định đăng ký thiết bị.</dd>
       <dt><code>danh ba</code></dt><dd>Người quản lý từng phòng máy.</dd>
       <dt><code>copy</code></dt><dd>Sao chép toàn bộ danh sách liên kết để gửi cho nhân viên.</dd>
@@ -530,7 +531,12 @@ var DEFAULT_SITES = [
     url:"https://vuzebrafishlab.github.io/hub/giam-doc-lab/", group:"Trợ lý AI",
     desc:"Mô hình 3D hệ thống agent đi hết vòng đời một đề tài: Giám đốc Lab ở giữa, 9 agent con (săn quỹ, thuyết minh, quản lý thực hiện, dữ liệu, thống kê, báo cáo tiến độ, nghiệm thu, công bố, hạ tầng lab) xếp quanh, kèm luồng bàn giao và 7 cổng kiểm soát. Bấm vào từng agent để xem vai trò, đầu vào, đầu ra và copy câu lệnh gọi.",
     audience:"Mọi người", extra:"Công khai", cmd:"giam doc lab",
-    keys:["giam doc lab","giam doc","dieu phoi","orchestrator","agent tong","san quy","cong kiem soat","vong doi de tai","nghiem thu","cong bo","agent 7"] }
+    keys:["giam doc lab","giam doc","dieu phoi","orchestrator","agent tong","san quy","cong kiem soat","vong doi de tai","nghiem thu","cong bo","agent 7"] },
+  { id:"agent-chontapchi", code:"CT", tone:"sky", name:"Chọn tạp chí cho bản thảo",
+    url:"https://vuzebrafishlab.github.io/chon-tap-chi/", group:"Trợ lý AI",
+    desc:"Dán tiêu đề và tóm tắt, công cụ tìm các bài cùng chủ đề trên OpenAlex, gom theo tạp chí rồi xếp hạng theo độ khớp, trích dẫn, phí APC (tra thêm DOAJ). Có lọc tạp chí trong nước và gắn sẵn điểm theo danh mục HĐGSNN 2024 của 4 hội đồng (Sinh học, CN-TY-TS, Nông nghiệp – Lâm nghiệp, Hóa học – CNTP). Soạn nhanh thư gửi biên tập.",
+    audience:"Mọi người", extra:"Công khai", cmd:"chon tap chi",
+    keys:["chon tap chi","tap chi","journal","journal finder","nop bai","apc","doaj","openalex","hdgsnn","diem tap chi","scimago","agent 8"] }
 ];
 
 var state = { sites:DEFAULT_SITES.slice(), size:"md", newsUrl:"" };
