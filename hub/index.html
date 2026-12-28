@@ -391,6 +391,7 @@ dl.help dd{margin:3px 0 0;font-size:.86rem;color:var(--ink-2)}
     <dl class="help">
       <dt><code>dat lich</code> <code>thiet bi</code> <code>pcr</code></dt><dd>Mở ứng dụng đăng ký thiết bị.</dd>
       <dt><code>nghi phep</code> <code>lam them</code></dt><dd>Mở lịch nghỉ phép, nghỉ bù và giờ làm thêm.</dd>
+      <dt><code>lich claude</code></dt><dd>Mở bản lịch nghỉ phép trên Claude (chỉ xem, cần được chia sẻ).</dd>
       <dt><code>luan van</code> <code>sinh vien</code></dt><dd>Mở Luận văn Hub: tiến độ, nhật ký, minh chứng.</dd>
       <dt><code>hoi nghi</code> <code>hn2026</code></dt><dd>Mở trang Hội nghị Giống Thủy sản 08/12/2026.</dd>
       <dt><code>bong da</code></dt><dd>Mở trang Giải bóng đá 20/11.</dd>
@@ -472,6 +473,11 @@ var DEFAULT_SITES = [
     desc:"Phép năm, nghỉ bù, giờ làm thêm và luồng duyệt của phòng. Đăng nhập theo vai trò.",
     audience:"Nhân viên", extra:"Quản trị: Vũ, Thảo", cmd:"nghi phep",
     keys:["nghi phep","phep","phep nam","nghi bu","lam them","tang ca","ot","lich nghi","duyet phep","cong tac"] },
+  { id:"lichnghi-claude", code:"NP2", tone:"amber", name:"Lịch nghỉ phép — bản trên Claude",
+    url:"https://claude.ai/artifact/1QYYjpun1Xm18GwmuSRxJG", group:"Nhân sự",
+    desc:"Bản sao của lịch nghỉ phép để xem và tổng hợp, chép từ trang chính 3 ngày một lần. Đăng ký và duyệt vẫn làm ở trang chính. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"lich claude",
+    keys:["lich claude","lich nghi claude","nghi phep claude","ban sao lich nghi"] },
   { id:"luanvan", code:"LV", tone:"indigo", name:"Luận văn Hub",
     url:"https://luanvanhub-5jsspawx.manus.space/timeline", group:"Đào tạo",
     desc:"Theo dõi tiến độ luận văn, nhật ký và minh chứng. Sinh viên dùng email riêng, giảng viên đăng nhập bằng Manus.",
