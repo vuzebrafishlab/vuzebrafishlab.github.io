@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cổng điều phối CNSH Thủy sản</title>
+<meta name="description" content="Một điểm vào duy nhất cho các hệ thống trực tuyến của Phòng Công nghệ Sinh học Thủy sản — Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh.">
+<meta name="theme-color" content="#0b4252">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Cổng điều phối v2. Xanh nước của phòng làm nền chính, đỏ của logo chỉ dùng cho "bây giờ" và "mới". */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1a20); --panel:light-dark(#ffffff,#13262e); --soft:light-dark(#e6f3f5,#17313b);
+  --ink:light-dark(#10232b,#e8f2f4); --ink-2:light-dark(#3f5660,#b3c7ce); --ink-3:light-dark(#566c76,#93abb4);
+  --rule:light-dark(#d3e0e4,#28434e); --rule-2:light-dark(#9fb6be,#456370);
+  --deep:light-dark(#0b5265,#7fd3e0); --on-deep:light-dark(#ffffff,#06222b);
+  --water:light-dark(#0b4252,#0a3441); --water-2:light-dark(#0f5a6d,#0e4757);
+  --red:light-dark(#c8232a,#ff7f82); --red-s:light-dark(#fdeaea,#40201f);
+  --fd:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --fb:var(--fd);
+}
+html{font-size:16px;scroll-behavior:smooth;scroll-padding-top:16px}
+html[data-size="lg"]{font-size:19px}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+svg{display:block}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px)) 0 max(20px,env(safe-area-inset-right,0px))}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* đầu trang */
+.hero{background:linear-gradient(180deg,var(--water-2),var(--water) 78%);color:#fff;position:relative;z-index:5;overflow-x:clip;overflow-y:visible}
+.hero :focus-visible{outline-color:#fff}
+.bar{display:flex;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px;position:relative;z-index:2}
+.bar img{width:44px;height:44px;border-radius:50%;background:#fff;padding:6px;object-fit:contain;flex:none}
+.bar .org{font-weight:600;line-height:1.3;font-size:.95rem}
+.bar .org span{display:block;font-weight:400;font-size:.82rem;color:#c4e3e9}
+.bar nav{margin-left:auto;display:flex;gap:4px}
+.bar button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:.9rem;font-weight:500;cursor:pointer}
+.bar button:hover{background:rgba(255,255,255,.14)}
+.open{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:22px;padding-bottom:30px;position:relative}
+h1{font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.08;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.lede{margin-top:12px;color:#d5edf1;font-size:1.05rem;max-width:46ch}
+.fish{width:100%;height:auto;max-height:300px}
+.cmdwrap{position:relative;margin-top:22px;z-index:20}
+.cmdbox{display:flex;align-items:center;gap:12px;background:#fff;color:#10232b;border-radius:14px;padding:0 16px;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
+.cmdbox .ic{color:#0b5265}
+.cmdbox:focus-within{box-shadow:0 0 0 4px rgba(191,232,238,.75)}
+#cmd{flex:1;border:0;background:transparent;font-size:1.08rem;height:58px;outline:none}
+#cmd::placeholder{color:#566c76;opacity:1}
+.kbd{border:1px solid #c2d2d7;border-radius:6px;padding:2px 8px;font-size:.8rem;color:#566c76;white-space:nowrap}
+.recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px;font-size:.9rem;color:#c4e3e9;min-height:26px}
+.recent a{color:#fff;font-weight:500;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
+.results{position:absolute;left:0;right:0;top:66px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 26px 50px -20px rgba(0,20,28,.6);display:none;max-height:min(60vh,430px);overflow-y:auto;padding:6px}
+.results.open{display:block;padding-block:6px}
+.res{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;cursor:pointer}
+.res[aria-selected="true"]{background:var(--soft)}
+.res .tx{flex:1}.res .t{font-weight:600}
+.res .h{font-size:.87rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .kind{font-size:.82rem;color:var(--ink-3)}
+.empty{padding:14px;color:var(--ink-2)}
+.sq{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--deep);flex:none}
+
+/* việc hay dùng */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;padding-bottom:34px;position:relative;z-index:1}
+.tile{display:flex;align-items:center;gap:15px;background:#fff;color:#10232b;border-radius:16px;padding:18px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+.tile .big{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;background:#0b5265;color:#fff;flex:none}
+.tile .big .ic{width:30px;height:30px}
+.tile b{display:block;font-size:1.12rem;font-weight:700;line-height:1.25}
+.tile span{display:block;color:#3f5660;font-size:.92rem;line-height:1.4;margin-top:3px}
+.tile .go{margin-left:auto;color:#0b5265}
+
+/* các phần */
+section{padding:44px 0}
+h2{font-size:clamp(1.45rem,2.6vw,1.9rem);line-height:1.18;font-weight:700;letter-spacing:-.018em}
+.today{background:var(--soft);padding:34px 0}
+.today .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 56px}
+.today h2{font-size:1.25rem}
+.now{font-size:1.02rem;margin-top:6px;color:var(--ink-2)}
+.now strong{color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:18px}
+.slots li{font-size:.84rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.slots i{display:block;height:26px;border-radius:7px;background:var(--panel);border:1.5px solid var(--rule-2);margin-bottom:5px}
+.slots .past i{background:var(--rule);border-color:transparent}
+.slots .cur{color:var(--red);font-weight:700}
+.slots .cur i{background:var(--red);border-color:var(--red)}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--deep);font-weight:600;text-underline-offset:4px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.feed .row{padding:12px 0;border-bottom:1px solid var(--rule)}
+.feed .row:first-child{padding-top:8px}
+.feed .row:last-child{border:0}
+.feed .when{font-size:.86rem;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.feed .new{background:var(--red);color:light-dark(#fff,#2a0a0b);font-weight:700;font-size:.8rem;border-radius:6px;padding:0 7px}
+.feed .ttl{font-weight:600;line-height:1.4}
+.feed .bdy{color:var(--ink-2);font-size:.94rem;margin-top:3px}
+.feed .idle{color:var(--ink-2);padding-top:8px}
+
+.top{display:flex;align-items:end;justify-content:space-between;gap:14px 30px;flex-wrap:wrap}
+.top p{color:var(--ink-2);margin-top:6px;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--rule-2);background:transparent;font-weight:500;font-size:.93rem;cursor:pointer}
+.chips button:hover{border-color:var(--deep)}
+.chips button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--on-deep);font-weight:600}
+.grp{margin-top:30px}
+.grp h3{font-size:1.08rem;font-weight:700;display:flex;gap:10px;align-items:baseline}
+.grp h3 small{font-weight:400;font-size:.92rem;color:var(--ink-3)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;margin-top:6px;border-top:1.5px solid var(--rule-2)}
+.item{border-bottom:1px solid var(--rule);padding:6px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;align-content:start}
+.item>a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:10px 8px;margin-left:-8px;border-radius:12px;min-height:64px}
+.item>a:hover{background:var(--soft)}
+.item b{display:block;font-weight:600;line-height:1.35;font-size:1.02rem}
+.item .s{display:block;color:var(--ink-2);font-size:.92rem;line-height:1.42;margin-top:2px}
+.item .lock{display:inline-flex;gap:5px;align-items:center;font-size:.84rem;color:var(--ink-3);margin-top:3px}
+.item .lock .ic{width:15px;height:15px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--ink-3)}
+.ib:hover{background:var(--soft);color:var(--deep)}
+.ib .ic{width:21px;height:21px}
+.pin[aria-pressed="true"]{color:var(--deep)}.pin[aria-pressed="true"] .ic{fill:currentColor}
+.dt .ic{transition:transform .15s}.dt[aria-expanded="true"] .ic{transform:rotate(180deg)}
+.full{grid-column:1/-1;color:var(--ink-2);font-size:.93rem;padding:2px 8px 12px 56px;max-width:66ch}
+.full p+p{margin-top:6px}
+.full code,.help code{background:var(--soft);border-radius:6px;padding:2px 8px;font:500 .88em ui-monospace,Menlo,Consolas,monospace;color:var(--deep)}
+
+.rules{background:var(--water);color:#fff}
+.rules .sub{color:#d5edf1;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:26px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid #8fd6e1;padding-top:12px}
+.steps li::before{content:counter(s);display:block;font-size:2rem;font-weight:700;line-height:1;color:#8fd6e1;margin-bottom:8px}
+.steps b{font-size:1.08rem}
+.steps p{color:#d5edf1;font-size:.94rem;margin-top:4px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25)}
+.who b{font-size:1.02rem}.who p{color:#d5edf1;font-size:.94rem;margin-top:3px}
+.who .rm{color:#8fd6e1;font-weight:700}
+
+footer{background:var(--water);color:#d5edf1;border-top:1px solid rgba(255,255,255,.25);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-top:16px;padding-bottom:22px}
+footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4)}
+footer #ver{margin-left:auto}
+.rules :focus-visible,footer :focus-visible{outline-color:#fff}
+
+/* hộp thoại */
+.btn{font-size:.93rem;font-weight:500;border:1.5px solid var(--rule-2);background:var(--panel);color:var(--ink);min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--deep);color:var(--deep)}
+.btn.solid{background:var(--deep);border-color:var(--deep);color:var(--on-deep);font-weight:600}
+.btn.sm{padding:0 12px}
+.btn.danger{color:var(--red)}.btn.danger:hover{border-color:var(--red)}
+dialog{border:0;background:var(--panel);color:var(--ink);border-radius:16px;padding:0;max-width:660px;width:calc(100% - 28px);box-shadow:0 30px 70px -20px rgba(0,20,28,.7)}
+dialog::backdrop{background:rgba(4,26,34,.6)}
+.dhead{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.dhead h3{font-size:1.12rem;flex:1}
+.dbody{padding:18px 20px;max-height:min(66vh,560px);overflow-y:auto}
+.dfoot{padding:14px 20px;border-top:1px solid var(--rule);display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+dialog label{display:block;font-size:.9rem;font-weight:600;margin:14px 0 5px}
+input[type=text]:not(#cmd),input[type=url],textarea{width:100%;background:var(--bg);border:1.5px solid var(--rule-2);border-radius:10px;font-size:1rem;padding:11px 13px}
+textarea{min-height:76px;resize:vertical}
+.notice{background:var(--soft);border-radius:10px;padding:12px 15px;color:var(--ink-2);font-size:.94rem}
+.help dt{margin-top:14px}.help dd{color:var(--ink-2);font-size:.94rem;margin-top:3px}
+.srow{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.srow .nm2{flex:1}.srow .nm2 span{display:block;font-size:.84rem;color:var(--ink-3);overflow-wrap:anywhere}
+.srow .code{min-width:44px;font-size:.84rem;font-weight:700;color:var(--deep)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:500;z-index:99;transition:transform .2s,opacity .2s,visibility .2s;max-width:92vw}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:900px){
+  .today .wrap,.list{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .who{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@media (max-width:700px){
+  .open{grid-template-columns:minmax(0,1fr);padding-top:4px;padding-bottom:18px;gap:0}
+  .fish{position:absolute;right:-62px;top:0;width:190px;pointer-events:none}
+  .open>div{position:relative}
+  h1{padding-right:112px}.recent{min-height:0}.lede{margin-top:16px}
+  .bar button span,.kbd{display:none}.bar button{width:44px;padding:0;justify-content:center}
+  .bar .org span{display:none}
+  .tiles{gap:10px;padding-bottom:22px}.tile{padding:12px 14px}.tile .big{width:48px;height:48px;border-radius:12px}
+  section{padding:32px 0}.today{padding:26px 0}
+  .full{padding-left:8px}
+  .steps{gap:20px}
+}
+@media print{.cmdwrap,.bar nav,.toast,.chips,.ib,.recent{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap bar">
+    <img src="../logo.png" alt="Logo Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh" width="44" height="44">
+    <div class="org">Phòng Công nghệ Sinh học Thủy sản<span>Trung tâm Công nghệ Sinh học TP. Hồ Chí Minh</span></div>
+    <nav aria-label="Tiện ích">
+      <button id="btn-size" type="button" aria-label="Đổi cỡ chữ"><svg class="ic" viewBox="0 0 24 24"><path d="M3 18 8 6l5 12M4.7 14h6.6M15 18l3-7 3 7M16 16h4"/></svg><span id="size-t">Chữ to hơn</span></button>
+      <button id="btn-help" type="button" aria-label="Hướng dẫn"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17v.01"/></svg><span>Hướng dẫn</span></button>
+      <button id="btn-settings" type="button" aria-label="Cài đặt"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Cài đặt</span></button>
+    </nav>
+  </div>
+  <div class="wrap open">
+    <div>
+      <h1>Hôm nay bạn cần làm gì?</h1>
+      <p class="lede">Gõ việc cần làm, hoặc bấm thẳng vào ô bên dưới. Không cần dấu tiếng Việt.</p>
+      <div class="cmdwrap">
+        <div class="cmdbox">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <label for="cmd" class="vh">Tìm hệ thống hoặc việc cần làm</label>
+          <input id="cmd" type="text" role="combobox" aria-expanded="false" aria-controls="results" autocomplete="off" spellcheck="false" placeholder="nghỉ phép, pcr, chọn tạp chí…">
+          <span class="kbd">Ctrl K</span>
+        </div>
+        <div class="results" id="results" role="listbox" aria-label="Kết quả tìm"></div>
+        <div class="recent" id="recent"></div>
+      </div>
+    </div>
+    <svg class="fish" viewBox="0 0 560 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a36a"/><stop offset=".3" stop-color="#f0dfa2"/><stop offset="1" stop-color="#fbfaf0"/></linearGradient>
+        <linearGradient id="gf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e6b4"/><stop offset="1" stop-color="#a9d9df"/></linearGradient>
+        <clipPath id="cb"><path id="bd" d="M42 158C62 122 122 92 208 92c92 0 160 30 226 50 10 3 10 27 0 30-62 20-134 50-222 50-86 0-148-30-170-64z"/></clipPath>
+        <clipPath id="ct"><path d="M424 142c40-22 74-56 108-66-14 30-24 52-24 81s10 52 24 82c-34-10-68-44-108-67z"/></clipPath>
+      </defs>
+      <path d="M30 262c60-14 110 12 170 0s110 12 170 0 110 10 160 0" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="3"/>
+      <path d="M70 36c50-12 90 10 140 0s90 10 140 0" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="3"/>
+      <path d="M272 97c22-38 62-54 96-48-10 22-14 46-8 70z" fill="url(#gf)"/>
+      <path d="M262 214c20 38 66 56 110 46-14-22-16-46-6-74z" fill="url(#gf)"/>
+      <path d="M190 219c0 24 14 40 38 46-2-18 2-34 12-48z" fill="url(#gf)" opacity=".85"/>
+      <g stroke="#8f8250" stroke-opacity=".45" stroke-width="1.6" fill="none"><path d="M292 96c14-20 34-34 58-40M312 102c10-14 26-26 46-34M284 218c16 20 40 32 68 38M306 210c12 16 32 28 56 34"/></g>
+      <g clip-path="url(#ct)"><path d="M420 70h120v180H420z" fill="url(#gf)"/><g fill="none" stroke="#1c4f7c" stroke-width="7"><path d="M424 147c44-14 80-46 112-60M424 157h110M424 167c44 14 80 46 112 60"/></g></g>
+      <use href="#bd" fill="url(#gb)"/>
+      <g clip-path="url(#cb)">
+        <g fill="none" stroke="#1c4f7c" stroke-linecap="round"><path stroke-width="11" d="M136 118c90-22 200-4 300 32"/><path stroke-width="14" d="M142 144c100-12 200-2 300 11"/><path stroke-width="13" d="M140 172c100 10 200 4 300-9"/><path stroke-width="9" d="M156 197c90 12 180 0 270-26"/></g>
+        <path d="M40 158c20-40 70-60 100-62 8 36 8 82-8 118-44-10-76-32-92-56z" fill="#d9c98d"/>
+        <path d="M46 170c22 26 60 46 90 46l4-30c-34 6-66-2-94-16z" fill="#fbfaf0" opacity=".85"/>
+        <path d="M34 230h410v-22c-70 24-150 34-230 24S70 200 40 172z" fill="#0b4252" opacity=".14"/>
+      </g>
+      <path d="M138 106c14 32 12 72-4 104" fill="none" stroke="#8f7f45" stroke-width="3" stroke-linecap="round"/>
+      <path d="M150 168c24-6 48 6 60 28-26 6-50-2-60-28z" fill="#f6ecc4" stroke="#a89a5e" stroke-opacity=".6" stroke-width="1.5"/>
+      <circle cx="92" cy="142" r="17" fill="#f7efcb"/><circle cx="92" cy="142" r="11.5" fill="#10232b"/><circle cx="96" cy="137.500" r="3.600" fill="#fff"/>
+      <path d="M43 160c8 4 16 5 24 3" fill="none" stroke="#7d6e3a" stroke-width="3" stroke-linecap="round"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.500"><circle cx="24" cy="118" r="7"/><circle cx="12" cy="92" r="4.500"/><circle cx="32" cy="74" r="10"/></g>
+    </svg>
+  </div>
+  <nav class="wrap tiles" id="tiles" aria-label="Việc hay dùng"></nav>
+</header>
+
+<main>
+<section class="today"><div class="wrap">
+  <div>
+    <h2>Ca dùng máy hôm nay</h2>
+    <p class="now" id="now"></p>
+    <ol class="slots" id="slots"></ol>
+    <a class="more" id="slot-link" target="_blank" rel="noopener noreferrer">Xem máy còn trống</a>
+  </div>
+  <div id="bangtin">
+    <h2>Bảng tin của phòng</h2>
+    <div class="feed" id="news"></div>
+    <button class="more" id="news-more" type="button" hidden></button>
+  </div>
+</div></section>
+
+<section id="hethong"><div class="wrap">
+  <div class="top">
+    <div><h2>Tất cả hệ thống</h2><p>Bấm ngôi sao để ghim hệ thống bạn hay dùng lên đầu trang.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Lọc theo nhóm"></div>
+  </div>
+  <div id="dir"></div>
+</div></section>
+
+<section class="rules" id="quydinh"><div class="wrap">
+  <h2>Đăng ký và sử dụng thiết bị</h2>
+  <p class="sub">Bốn bước bắt buộc, áp dụng cho toàn bộ thiết bị của phòng 303 và 307.</p>
+  <ol class="steps">
+    <li><b>Chọn máy</b><p>Phòng 303 hoặc 307. Xem trước các ca đang được giữ để tránh trùng.</p></li>
+    <li><b>Chọn ngày và ca</b><p>Mỗi ca một giờ, từ 08:00 đến 16:00. Cuối tuần phải được quản lý đồng ý trước.</p></li>
+    <li><b>Đăng ký</b><p>Có hiệu lực ngay sau khi gửi. Lưu mã quản lý để tự hủy hoặc đổi ca khi cần.</p></li>
+    <li><b>Dùng và bàn giao</b><p>Ghi sổ giấy làm minh chứng, vệ sinh máy và bàn giao đúng quy định.</p></li>
+  </ol>
+  <div class="who">
+    <div><b>Chỉ nhân viên được đăng ký</b><p>Sinh viên không tự đăng ký. Nếu sinh viên đăng ký thì phải ghi đủ tên nhân viên hướng dẫn chịu trách nhiệm.</p></div>
+    <div><b><span class="rm">Phòng 303</span> Trần Hạnh Triết</b><p>Máy PCR real-time và các thiết bị phòng 303. Liên hệ trực tiếp để được hướng dẫn vận hành.</p></div>
+    <div><b><span class="rm">Phòng 307</span> Thị Hoa Rôl</b><p>Máy đọc tín hiệu đa năng (ELISA), máy cô quay, quang phổ kế vi định lượng NanoDrop 2000.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="#" id="foot-help">Hướng dẫn</a><a href="#" id="foot-copy">Sao chép danh sách liên kết</a><a href="#" id="foot-set">Cài đặt cổng</a><a href="../">Xem bản cũ</a>
+  <span id="ver"></span>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-help">
+  <div class="dhead"><h3>Cách dùng cổng</h3><button class="btn sm" data-close type="button">Đóng</button></div>
+  <div class="dbody">
+    <p style="margin:0;color:var(--ink-2);font-size:.9rem">Mọi người chỉ cần nhớ một địa chỉ, rồi gõ việc cần làm hoặc bấm vào tên hệ thống. Bấm ngôi sao cạnh một hệ thống để ghim lên đầu trang; phần ghim chỉ lưu trên máy của bạn.</p>
+    <dl class="help">
+      <dt><code>dat lich</code> <code>thiet bi</code> <code>pcr</code></dt><dd>Mở ứng dụng đăng ký thiết bị.</dd>
+      <dt><code>nghi phep</code> <code>lam them</code></dt><dd>Mở lịch nghỉ phép, nghỉ bù và giờ làm thêm.</dd>
+      <dt><code>lich claude</code></dt><dd>Mở bản lịch nghỉ phép trên Claude (chỉ xem, cần được chia sẻ).</dd>
+      <dt><code>luan van</code> <code>sinh vien</code></dt><dd>Mở Luận văn Hub: tiến độ, nhật ký, minh chứng.</dd>
+      <dt><code>hoi nghi</code> <code>hn2026</code></dt><dd>Mở trang Hội nghị Giống Thủy sản 08/12/2026.</dd>
+      <dt><code>bong da</code></dt><dd>Mở trang Giải bóng đá 20/11.</dd>
+      <dt><code>web</code> <code>zebrafish</code></dt><dd>Mở website giới thiệu phòng thí nghiệm.</dd>
+      <dt><code>ai agent</code> <code>dich vu ai</code></dt><dd>Mở trang dịch vụ xây dựng AI agent cho đơn vị bên ngoài.</dd>
+      <dt><code>tra cuu tai lieu</code></dt><dd>Mở trợ lý tra cứu và kiểm chứng tài liệu khoa học (PubMed).</dd>
+      <dt><code>thuyet minh</code></dt><dd>Mở trợ lý soạn thuyết minh nhiệm vụ KH&amp;CN.</dd>
+      <dt><code>sinh vien len lab</code></dt><dd>Mở trợ lý lịch sinh viên lên lab.</dd>
+      <dt><code>van phong</code></dt><dd>Mở Văn phòng Agent nghiên cứu 3D (theo dõi 9 nhân viên AI).</dd>
+      <dt><code>quy trinh</code></dt><dd>Mở mô phỏng quy trình chuyền tệp giữa 9 nhân viên AI.</dd>
+      <dt><code>giam doc lab</code></dt><dd>Mở mô hình 3D Giám đốc Lab điều phối 9 agent con theo vòng đời đề tài.</dd>
+      <dt><code>chon tap chi</code></dt><dd>Mở công cụ chọn tạp chí cho bản thảo (OpenAlex, DOAJ, điểm HĐGSNN 2024).</dd>
+      <dt><code>quy dinh</code></dt><dd>Nhảy tới mục quy định đăng ký thiết bị.</dd>
+      <dt><code>danh ba</code></dt><dd>Người quản lý từng phòng máy.</dd>
+      <dt><code>copy</code></dt><dd>Sao chép toàn bộ danh sách liên kết để gửi cho nhân viên.</dd>
+      <dt><code>thong bao</code></dt><dd>Nhảy tới bảng điều phối của phòng.</dd>
+      <dt><code>co chu</code></dt><dd>Phóng to toàn bộ chữ trên trang.</dd>
+      <dt><code>cai dat</code></dt><dd>Thêm, sửa, xóa hệ thống và cấu hình bảng điều phối.</dd>
+    </dl>
+    <p style="font-size:.84rem;color:var(--ink-3);margin-bottom:0">Trên điện thoại: mở trang này rồi chọn “Thêm vào màn hình chính” để dùng như một ứng dụng.</p>
+  </div>
+  <div class="dfoot"><button class="btn solid" data-close type="button">Đã hiểu</button></div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <div class="dhead"><h3>Cài đặt</h3><button class="btn sm" data-close type="button">Đóng</button></div>
+  <div class="dbody">
+    <p class="notice" style="margin-top:0">Thay đổi ở đây chỉ lưu <b>trên máy này</b>. Muốn mọi nhân viên thấy giống nhau, bấm <b>Xuất cấu hình</b> rồi gửi đoạn JSON cho người quản trị trang.</p>
+    <h4 style="font-family:var(--fd);font-size:.96rem;margin:20px 0 4px">Hệ thống đang có</h4>
+    <div id="sitelist"></div>
+    <h4 style="font-family:var(--fd);font-size:.96rem;margin:24px 0 0">Thêm hệ thống mới</h4>
+    <label for="f-name">Tên hiển thị</label>
+    <input id="f-name" type="text" placeholder="Ví dụ: Kho hóa chất">
+    <label for="f-url">Địa chỉ (bắt đầu bằng https://)</label>
+    <input id="f-url" type="url" placeholder="https://">
+    <label for="f-group">Nhóm</label>
+    <input id="f-group" type="text" placeholder="Ví dụ: Vận hành phòng">
+    <label for="f-desc">Mô tả ngắn</label>
+    <textarea id="f-desc" placeholder="Dùng để làm gì, ai dùng"></textarea>
+    <label for="f-keys">Từ khóa gọi lệnh, cách nhau bằng dấu phẩy</label>
+    <input id="f-keys" type="text" placeholder="hoa chat, kho, vat tu">
+    <button class="btn solid" id="btn-add" type="button" style="margin-top:14px">Thêm vào cổng</button>
+    <h4 style="font-family:var(--fd);font-size:.96rem;margin:26px 0 0">Bảng điều phối</h4>
+    <p style="font-size:.84rem;color:var(--ink-2);margin:6px 0 0">Mặc định bảng đọc từ tệp <b>hub/thongbao.txt</b> trong kho GitHub của phòng — sửa tệp đó là cả phòng thấy. Chỉ điền ô dưới nếu muốn đổi sang nguồn khác (Google Sheet dạng CSV).</p>
+    <label for="f-news">Nguồn thay thế dạng CSV (để trống nếu không dùng)</label>
+    <input id="f-news" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/gviz/tq?tqx=out:csv">
+    <p style="font-size:.8rem;color:var(--ink-3);margin:7px 0 0">Bốn cột theo thứ tự: ngày, tiêu đề, nội dung, đối tượng.</p>
+    <button class="btn" id="btn-news" type="button" style="margin-top:12px">Lưu và tải lại bảng</button>
+  </div>
+  <div class="dfoot">
+    <button class="btn" id="btn-export" type="button">Xuất cấu hình</button>
+    <button class="btn" id="btn-import" type="button">Nhập cấu hình</button>
+    <button class="btn danger" id="btn-reset" type="button">Khôi phục mặc định</button>
+    <button class="btn solid" data-close type="button">Xong</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-text">
+  <div class="dhead"><h3 id="tx-title">Nội dung</h3><button class="btn sm" data-close type="button">Đóng</button></div>
+  <div class="dbody"><textarea id="tx-area" style="min-height:230px;font-family:ui-monospace,Menlo,monospace;font-size:.8rem"></textarea></div>
+  <div class="dfoot"><button class="btn" id="tx-copy" type="button">Sao chép</button><button class="btn solid" id="tx-ok" type="button">Xong</button></div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var VERSION = "Phiên bản 2.0 · 28/12/2026";
+var KEY = "cnshts-hub-v1";
+var TONES = ["petrol","amber","indigo","green","sky","rust"];
+
+var DEFAULT_SITES = [
+  { id:"labops", code:"TB", tone:"petrol", name:"Đăng ký thiết bị — LAB OPS",
+    url:"https://thuybooking-gfycjgbg.manus.space/", group:"Vận hành phòng",
+    desc:"Chọn phòng 303 hoặc 307, thiết bị và ca còn trống để đăng ký. Tám máy, mỗi ca một giờ từ 08:00 đến 16:00.",
+    audience:"Nhân viên", extra:"Có trang quản trị", cmd:"dat lich",
+    keys:["dat lich","dang ky thiet bi","thiet bi","may","lab ops","booking","ca","phong 303","phong 307","pcr","real time","elisa","nanodrop","co quay","quang pho","lich tuan"] },
+  { id:"lichnghi", code:"NP", tone:"amber", name:"Lịch nghỉ phép và làm thêm",
+    url:"https://lichnghi-tckznlc8.manus.space/", group:"Nhân sự",
+    desc:"Phép năm, nghỉ bù, giờ làm thêm và luồng duyệt của phòng. Đăng nhập theo vai trò.",
+    audience:"Nhân viên", extra:"Quản trị: Vũ, Thảo", cmd:"nghi phep",
+    keys:["nghi phep","phep","phep nam","nghi bu","lam them","tang ca","ot","lich nghi","duyet phep","cong tac"] },
+  { id:"lichnghi-claude", code:"NP2", tone:"amber", name:"Lịch nghỉ phép — bản trên Claude",
+    url:"https://claude.ai/artifact/1QYYjpun1Xm18GwmuSRxJG", group:"Nhân sự",
+    desc:"Bản sao của lịch nghỉ phép để xem và tổng hợp, chép từ trang chính 3 ngày một lần. Đăng ký và duyệt vẫn làm ở trang chính. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"lich claude",
+    keys:["lich claude","lich nghi claude","nghi phep claude","ban sao lich nghi"] },
+  { id:"luanvan", code:"LV", tone:"indigo", name:"Luận văn Hub",
+    url:"https://luanvanhub-5jsspawx.manus.space/timeline", group:"Đào tạo",
+    desc:"Theo dõi tiến độ luận văn, nhật ký và minh chứng. Sinh viên dùng email riêng, giảng viên đăng nhập bằng Manus.",
+    audience:"Giảng viên và sinh viên", extra:"", cmd:"luan van",
+    keys:["luan van","sinh vien","hoc vien","thuc tap","tien do","timeline","nhat ky","minh chung","huong dan","de tai"] },
+  { id:"hn2026", code:"HN26", tone:"sky", name:"Hội nghị Giống Thủy sản 2026",
+    url:"https://vuzebrafishlab.github.io/hn2026/", group:"Hội nghị khoa học",
+    desc:"Hội nghị \u201c\u1ee8ng d\u1ee5ng C\u00f4ng ngh\u1ec7 sinh h\u1ecdc trong ph\u00e1t tri\u1ec3n gi\u1ed1ng thu\u1ef7 s\u1ea3n\u201d ng\u00e0y 08/12/2026. Ch\u01b0\u01a1ng tr\u00ecnh, b\u00e1o c\u00e1o ch\u00ednh, m\u1ed1c th\u1eddi gian, \u0111\u0103ng k\u00fd v\u00e0 quy \u0111\u1ecbnh poster.",
+    audience:"\u0110\u1ea1i bi\u1ec3u \u00b7 c\u00f4ng khai", extra:"Song ng\u1eef VI / EN", cmd:"hoi nghi",
+    keys:["hoi nghi","hn2026","giong thuy san","hoi thao","poster","bao cao","dang ky hoi nghi","chuong trinh","08 12 2026","thang 12","khoa hoc"] },
+  { id:"football", code:"B\u0110", tone:"rust", name:"Gi\u1ea3i b\u00f3ng \u0111\u00e1 20/11",
+    url:"https://vuzebrafishlab.github.io/football/", group:"S\u1ef1 ki\u1ec7n n\u1ed9i b\u1ed9",
+    desc:"Gi\u1ea3i giao h\u1eefu ch\u00e0o m\u1eebng Ng\u00e0y Nh\u00e0 gi\u00e1o Vi\u1ec7t Nam, b\u1ed1n \u0111\u1ed9i, thi \u0111\u1ea5u chi\u1ec1u 28/11/2026 t\u1eeb 14:00 \u0111\u1ebfn 16:30. C\u00f3 th\u1ec3 th\u1ee9c, l\u1ecbch thi \u0111\u1ea5u v\u00e0 \u0111\u0103ng k\u00fd \u0111\u1ed9i h\u00ecnh.",
+    audience:"To\u00e0n Trung t\u00e2m", extra:"", cmd:"bong da",
+    keys:["bong da","giai bong da","the thao","20 11","nha giao","giao huu","doi bong","lich thi dau","dang ky doi hinh","28 11 2026","san bong"] },
+  { id:"lab", code:"WEB", tone:"green", name:"Website Zebrafish Lab",
+    url:"https://vuzebrafishlab.github.io/", group:"Đối ngoại",
+    desc:"Trang công khai giới thiệu hướng nghiên cứu, thành viên và công bố khoa học của phòng thí nghiệm.",
+    audience:"Mọi người", extra:"Công khai", cmd:"web",
+    keys:["web","website","trang chu","zebrafish","ca ngua van","gioi thieu","cong bo","thanh vien","nghien cuu","keap1","crispr"] },
+  { id:"dichvu-aiagent", code:"AI", tone:"sky", name:"Dịch vụ xây dựng AI agent",
+    url:"https://vuzebrafishlab.github.io/aiagent/", group:"Đối ngoại",
+    desc:"Trang giới thiệu dịch vụ thiết kế và triển khai AI agent cho đơn vị bên ngoài: tra cứu tài liệu, xử lý số liệu, soạn thảo theo biểu mẫu, điều phối công việc phòng thí nghiệm. Có quy trình năm bước, sản phẩm bàn giao và lưu ý khi triển khai.",
+    audience:"Mọi người", extra:"Công khai", cmd:"ai agent",
+    keys:["ai agent","xay dung ai agent","dich vu ai","tac tu ai","tu dong hoa","rag","hoi dap tai lieu noi bo","trien khai agent","bao gia agent","dich vu"] },
+  { id:"agent-lit", code:"TL", tone:"petrol", name:"Trợ lý tra cứu tài liệu khoa học",
+    url:"https://claude.ai/artifact/2AvMsJKBNwYu9o8jx1BRhX", group:"Trợ lý AI",
+    desc:"Tìm bài báo qua PubMed, tóm tắt bám sát abstract (tự cảnh báo số liệu không có nguồn), kiểm chứng trích dẫn so với PubMed, xuất RIS/BibTeX/CSV. PubMed chưa phủ hết tạp chí tiếng Việt nên “không tìm thấy” không có nghĩa là trích dẫn sai.",
+    audience:"TS. Vũ và nhóm nghiên cứu", extra:"Claude Artifact", cmd:"tra cuu tai lieu",
+    keys:["tra cuu tai lieu","pubmed","bai bao","trich dan","citation","tom tat abstract","kiem chung trich dan","tai lieu khoa hoc","agent 1","agent van ban"] },
+  { id:"agent-thuyetminh", code:"TM", tone:"amber", name:"Trợ lý soạn thuyết minh KH&CN",
+    url:"https://claude.ai/artifact/RBKnmBt4NA6DXDbHiienqe", group:"Trợ lý AI",
+    desc:"Soạn và rà soát thuyết minh nhiệm vụ KH&CN theo TT 39/2025/TT-BKHCN (sửa bởi TT 55/2026), TT 36/2025/TT-BKHCN và QĐ 36/2026/QĐ-UBND TP.HCM — tính thù lao, lập dự toán, kiểm tra tự động trước khi nộp.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"thuyet minh",
+    keys:["thuyet minh","du toan","nhiem vu khcn","bm-01","bm-02","bm-04","thu lao","cham nhiem","de tai","grant","agent 2"] },
+  { id:"agent-sinhvien", code:"SV", tone:"indigo", name:"Trợ lý lịch sinh viên lên lab",
+    url:"https://claude.ai/artifact/RrWgt7XdPx3Hu1DH48VphD", group:"Trợ lý AI",
+    desc:"Theo dõi sinh viên đăng ký lịch lên lab theo tuần, nhắc hạn đăng ký (trước thứ Bảy), lưu thông tin và đề tài từng sinh viên.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"sinh vien len lab",
+    keys:["sinh vien len lab","lich lab","dang ky lich","nhiem vu thuong truc","quan ly sinh vien","agent 3"] },
+  { id:"agent-office", code:"VP", tone:"green", name:"Văn phòng Agent nghiên cứu (3D)",
+    url:"https://claude.ai/artifact/PuW1u9S7oFge7RhTN2LqqE", group:"Trợ lý AI",
+    desc:"Phòng lab 3D theo dõi 9 nhân viên AI (thủ thư, đọc bài, thiết kế thí nghiệm, phân tích, viết bài, kiểm chứng, phản biện, thư ký, tổng biên tập) đang làm việc gì cho dự án nào, kèm nhật ký. Lưu ý: trang riêng tư, phải được TS. Vũ chia sẻ (menu Share) thì người khác mới mở được.",
+    audience:"TS. Vũ", extra:"Claude Artifact", cmd:"van phong",
+    keys:["van phong","office","agent 3d","van phong 3d","nhan vien ai","theo doi agent","thu thu","doc bai","phan tich","phan bien","thu ky","agent 4"] },
+  { id:"agent-quytrinh", code:"QT", tone:"petrol", name:"Văn phòng Agent: quy trình chuyền tệp",
+    url:"https://vuzebrafishlab.github.io/hub/van-phong/", group:"Trợ lý AI",
+    desc:"Mô phỏng hoạt hình: tệp việc đi lần lượt qua 9 nhân viên AI theo quy trình (thủ thư → đọc bài → thiết kế → phân tích → viết bài → kiểm chứng → phản biện → thư ký → tổng biên tập). Ai xong thì mang tệp sang bàn kế tiếp, rồi nghỉ cà phê và ngắm bể cá ngựa vằn. Có thể giao việc mới, tạm dừng, chỉnh tốc độ.",
+    audience:"Mọi người", extra:"Công khai", cmd:"quy trinh",
+    keys:["quy trinh","chuyen tep","van phong 2d","mo phong","ca phe","ngam ca","be ca","agent 5"] },
+  { id:"agent-thamdinh", code:"BT", tone:"rust", name:"Bàn tổng biên tập (3D)",
+    url:"https://vuzebrafishlab.github.io/hub/tham-dinh/", group:"Trợ lý AI",
+    desc:"Bảy cửa một bản thảo phải đi qua trước khi nộp tạp chí — độ khớp scope, luận cứ chịu lực, tài liệu tham khảo, đồng bộ phụ lục, hình, khối tuyên bố, chọn tạp chí — dựng thành đường ống ba chiều đi được từng bước. Mỗi cửa đều có quyền giữ bài lại. Chạy thật bằng lệnh /tham-dinh trong Claude.",
+    audience:"Mọi người", extra:"Công khai", cmd:"tham dinh",
+    keys:["tham dinh","tong bien tap","truoc khi nop","nop tap chi","scope","desk reject","apc","phu luc","tai lieu tham khao","luan cu chiu luc","editor","agent 6"] },
+  { id:"agent-giamdoc", code:"GĐ", tone:"petrol", name:"Giám đốc Lab điều phối (3D)",
+    url:"https://vuzebrafishlab.github.io/hub/giam-doc-lab/", group:"Trợ lý AI",
+    desc:"Mô hình 3D hệ thống agent đi hết vòng đời một đề tài: Giám đốc Lab ở giữa, 9 agent con (săn quỹ, thuyết minh, quản lý thực hiện, dữ liệu, thống kê, báo cáo tiến độ, nghiệm thu, công bố, hạ tầng lab) xếp quanh, kèm luồng bàn giao và 7 cổng kiểm soát. Bấm vào từng agent để xem vai trò, đầu vào, đầu ra và copy câu lệnh gọi.",
+    audience:"Mọi người", extra:"Công khai", cmd:"giam doc lab",
+    keys:["giam doc lab","giam doc","dieu phoi","orchestrator","agent tong","san quy","cong kiem soat","vong doi de tai","nghiem thu","cong bo","agent 7"] },
+  { id:"agent-chontapchi", code:"CT", tone:"sky", name:"Chọn tạp chí cho bản thảo",
+    url:"https://vuzebrafishlab.github.io/chon-tap-chi/", group:"Trợ lý AI",
+    desc:"Dán tiêu đề và tóm tắt, công cụ tìm các bài cùng chủ đề trên OpenAlex, gom theo tạp chí rồi xếp hạng theo độ khớp, trích dẫn, phí APC (tra thêm DOAJ). Có lọc tạp chí trong nước và gắn sẵn điểm theo danh mục HĐGSNN 2024 của 4 hội đồng (Sinh học, CN-TY-TS, Nông nghiệp – Lâm nghiệp, Hóa học – CNTP). Soạn nhanh thư gửi biên tập.",
+    audience:"Mọi người", extra:"Công khai", cmd:"chon tap chi",
+    keys:["chon tap chi","tap chi","journal","journal finder","nop bai","apc","doaj","openalex","hdgsnn","diem tap chi","scimago","agent 8"] }
+];
+
+var state = { sites:DEFAULT_SITES.slice(), size:"md", newsUrl:"" };
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY); if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && Array.isArray(o.sites) && o.sites.length){
+      state.sites = o.sites;
+      // Hệ thống mới thêm vào bản mặc định vẫn hiện với người đã lưu cấu hình riêng;
+      // mục người dùng đã xóa thì không mọc lại (ghi nhận trong seenDefaults).
+      var have = {}, i;
+      for(i=0;i<state.sites.length;i++){ if(state.sites[i] && state.sites[i].id) have[state.sites[i].id]=1 }
+      var seen = (o && Array.isArray(o.seenDefaults)) ? o.seenDefaults.slice() : Object.keys(have);
+      var seenMap = {};
+      for(i=0;i<seen.length;i++) seenMap[seen[i]]=1;
+      for(i=0;i<DEFAULT_SITES.length;i++){
+        var d = DEFAULT_SITES[i];
+        if(!have[d.id] && !seenMap[d.id]){ state.sites.push(d); have[d.id]=1 }
+        seenMap[d.id]=1;
+      }
+      state.seenDefaults = Object.keys(seenMap);
+    }
+    if(o && (o.size==="md"||o.size==="lg")) state.size = o.size;
+    if(o && typeof o.newsUrl==="string") state.newsUrl = o.newsUrl;
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function norm(s){
+  return String(s==null?"":s).toLowerCase().replace(/đ/g,"d")
+    .normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text!=null) n.textContent = text;
+  return n;
+}
+function safeUrl(u){ u = String(u==null?"":u).trim(); return /^https:\/\//i.test(u) ? u : ""; }
+function codeFor(s){
+  if(s.code) return String(s.code).toUpperCase().slice(0,4);
+  var w = norm(s.name).split(" ").filter(Boolean);
+  return (w.length>1 ? w[0][0]+w[1][0] : (w[0]||"??").slice(0,2)).toUpperCase();
+}
+var toastT = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  if(toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function openUrl(u){
+  u = safeUrl(u);
+  if(!u){ toast("Địa chỉ không hợp lệ"); return; }
+  var a = document.createElement("a");
+  a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function applySize(){
+  document.documentElement.setAttribute("data-size", state.size);
+  document.getElementById("size-t").textContent = state.size === "lg" ? "Chữ cỡ vừa" : "Chữ to hơn";
+}
+function showDialog(id){
+  var d = document.getElementById(id);
+  if(d && typeof d.showModal === "function" && !d.open) d.showModal();
+}
+function textDialog(title, body){
+  document.getElementById("tx-title").textContent = title;
+  document.getElementById("tx-area").value = body;
+  showDialog("dlg-text");
+}
+function goTo(id){
+  var t = document.getElementById(id);
+  if(t && t.scrollIntoView) t.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function copyList(){
+  var lines = ["CỔNG ĐIỀU PHỐI — PHÒNG CNSH THỦY SẢN", ""];
+  state.sites.forEach(function(s){
+    lines.push("• " + s.name); lines.push("  " + safeUrl(s.url));
+    if(s.audience) lines.push("  (" + s.audience + ")");
+    lines.push("");
+  });
+  textDialog("Danh sách liên kết", lines.join("\n"));
+}
+
+/* ── v2: nhóm, biểu tượng và câu mô tả ngắn cho từng hệ thống ── */
+var MY_KEY = "cnshts-hub-v2-me";
+var SECTIONS = [
+  ["ngay","Việc hằng ngày",""],
+  ["nghiencuu","Trợ lý nghiên cứu","tìm tài liệu, viết, nộp bài"],
+  ["mohinh","Mô hình và mô phỏng","xem cách các agent làm việc"],
+  ["ngoai","Giới thiệu ra ngoài","ai cũng mở được"],
+  ["sukien","Sự kiện",""],
+  ["khac","Khác",""],
+  ["daqua","Sự kiện đã qua","xem lại chương trình"]
+];
+/* until: sau ngày này mục tự chuyển xuống "Sự kiện đã qua". lock: trang riêng tư, phải được chia sẻ. */
+var META = {
+  "labops":{sec:"ngay",ic:"flask",tile:"Đăng ký thiết bị",short:"Đặt ca máy PCR, ELISA, NanoDrop ở phòng 303 và 307"},
+  "lichnghi":{sec:"ngay",ic:"cal",tile:"Nghỉ phép, làm thêm",short:"Xin nghỉ phép, nghỉ bù, báo giờ làm thêm"},
+  "luanvan":{sec:"ngay",ic:"cap",tile:"Luận văn Hub",short:"Tiến độ luận văn, nhật ký và minh chứng"},
+  "lichnghi-claude":{sec:"ngay",ic:"copy",lock:1,short:"Bản sao để xem và tổng hợp, cập nhật 3 ngày một lần"},
+  "agent-lit":{sec:"nghiencuu",ic:"book",short:"Tìm bài trên PubMed, tóm tắt, kiểm chứng trích dẫn"},
+  "agent-thuyetminh":{sec:"nghiencuu",ic:"doc",short:"Soạn, lập dự toán và rà soát thuyết minh nhiệm vụ"},
+  "agent-sinhvien":{sec:"nghiencuu",ic:"people",short:"Theo dõi sinh viên đăng ký lên lab theo tuần"},
+  "agent-chontapchi":{sec:"nghiencuu",ic:"target",short:"Dán tóm tắt, nhận danh sách tạp chí phù hợp và phí APC"},
+  "agent-office":{sec:"mohinh",ic:"cube",lock:1,short:"Phòng lab 3D theo dõi 9 nhân viên AI đang làm gì"},
+  "agent-quytrinh":{sec:"mohinh",ic:"flow",short:"Hoạt hình: một việc đi qua 9 nhân viên AI"},
+  "agent-thamdinh":{sec:"mohinh",ic:"check",short:"Bảy cửa một bản thảo phải qua trước khi nộp"},
+  "agent-giamdoc":{sec:"mohinh",ic:"hub",short:"Vòng đời một đề tài, từ săn quỹ tới công bố"},
+  "lab":{sec:"ngoai",ic:"fish",short:"Hướng nghiên cứu, thành viên và công bố của phòng"},
+  "dichvu-aiagent":{sec:"ngoai",ic:"spark",short:"Thiết kế và triển khai AI agent cho đơn vị bên ngoài"},
+  "hn2026":{sec:"sukien",ic:"mic",until:"2026-12-08",short:"Hội nghị ngày 08/12/2026: chương trình, báo cáo, poster"},
+  "football":{sec:"sukien",ic:"ball",until:"2026-11-28",short:"Giải giao hữu chiều 28/11/2026: thể thức và lịch đấu"}
+};
+var DEFAULT_TILES = ["labops","lichnghi","luanvan"];
+var ICONS = {
+  flask:'<path d="M9 3h6M10 3v6L4.500 18.500A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.500-2.500L14 9V3M7.500 14h9"/>',
+  cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M8.500 15l2.300 2.200L15.500 13"/>',
+  cap:'<path d="M2.500 9.500 12 5l9.500 4.500L12 14z"/><path d="M6.500 11.500V16c1.500 1.600 3.300 2.300 5.500 2.300s4-.7 5.500-2.300v-4.500M21.500 9.500V15"/>',
+  copy:'<rect x="8" y="8" width="12.500" height="12.500" rx="2.500"/><path d="M16 8V6a2.500 2.500 0 0 0-2.500-2.500H6A2.500 2.500 0 0 0 3.500 6v7.500A2.500 2.500 0 0 0 6 16h2"/>',
+  book:'<path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+  doc:'<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6.500M9 16h6.500"/>',
+  people:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c2 .8 3.200 2.700 3.500 5.500"/>',
+  target:'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12v.01"/>',
+  cube:'<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+  flow:'<circle cx="5" cy="6" r="2.500"/><circle cx="19" cy="18" r="2.500"/><path d="M7.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7.500"/>',
+  check:'<path d="M12 3 4.500 6v5.500c0 4.500 3 7.800 7.500 9.500 4.500-1.700 7.500-5 7.500-9.500V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',
+  hub:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.800"/><circle cx="19" cy="16.500" r="1.800"/><circle cx="5" cy="16.500" r="1.800"/><path d="M12 6v3M14.600 13.600l2.800 1.800M9.400 13.600l-2.800 1.800"/>',
+  fish:'<path d="M3 12c3-4.500 6.500-6 10-5.500 2.500.4 4 2 5 3.500l3.500-3v10L18 14c-1 1.500-2.500 3.100-5 3.500-3.500.5-7-1-10-5.500z"/><path d="M7.500 11v.01M11 12h5"/>',
+  spark:'<path d="M12 3.500 14 10l6.500 2-6.500 2-2 6.500L10 14l-6.500-2L10 10z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
+  ball:'<circle cx="12" cy="12" r="8.500"/><path d="m12 8 3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 3.500V8M20 10l-4.200.8M17 19l-2.700-3.800M7 19l2.700-3.800M4 10l4.200.8"/>',
+  link:'<path d="M10 14a4 4 0 0 0 6 .5l3-3a4.200 4.200 0 0 0-6-6l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4.200 4.200 0 0 0 6 6l1.500-1.500"/>',
+  tool:'<path d="M5 6h14M5 12h14M5 18h9"/>',
+  star:'<path d="m12 4 2.400 5.100 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.800l5.600-.7z"/>',
+  down:'<path d="m6 9.500 6 6 6-6"/>', go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  lock:'<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3"/>'
+};
+function icon(name){
+  var t = document.createElement("template");
+  t.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.link) + '</svg>';
+  return t.content.firstChild;
+}
+/* Giờ Việt Nam, để người đang đi công tác vẫn thấy đúng ca của phòng. */
+function vnNow(){
+  var d = new Date(Date.now() + 7*3600e3);
+  return { day:d.getUTCDay(), h:d.getUTCHours(), m:d.getUTCMinutes(), iso:d.toISOString().slice(0,10) };
+}
+function meta(s){
+  var m = META[s.id] || {}, first = String(s.desc||"").split(/\.\s/)[0];
+  return { sec: m.until && m.until < vnNow().iso ? "daqua" : (m.sec || "khac"), ic:m.ic || "link", lock:m.lock,
+           tile:m.tile || s.name, short:m.short || first || s.group || "" };
+}
+var me = { pins:DEFAULT_TILES.slice(), recent:[] };   /* ba ô đầu có sẵn, mỗi người tự thêm bớt bằng ngôi sao */
+try{ var o0 = JSON.parse(localStorage.getItem(MY_KEY)); if(o0){
+  if(Array.isArray(o0.pins)) me.pins = o0.pins; if(Array.isArray(o0.recent)) me.recent = o0.recent; } }catch(e){}
+function saveMe(){ try{ localStorage.setItem(MY_KEY, JSON.stringify(me)); }catch(e){} }
+function byId(id){ return state.sites.filter(function(s){ return s.id === id; })[0]; }
+function track(id){ me.recent = [id].concat(me.recent.filter(function(x){ return x !== id; })).slice(0,4); saveMe(); renderRecent(); }
+function linkTo(s, cls){
+  var url = safeUrl(s.url), a = document.createElement(url ? "a" : "div");
+  if(cls) a.className = cls;
+  if(url){ a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.addEventListener("click", function(){ track(s.id); }); }
+  return a;
+}
+function renderTiles(){
+  var box = document.getElementById("tiles"); box.textContent = "";
+  var list = me.pins.map(byId).filter(Boolean);
+  list.forEach(function(s){
+    var m = meta(s), a = linkTo(s, "tile"), b = el("span","big"), t = el("div");
+    b.appendChild(icon(m.ic)); t.appendChild(el("b",null,m.tile)); t.appendChild(el("span",null,m.short));
+    var g = el("span","go"); g.appendChild(icon("go"));
+    a.appendChild(b); a.appendChild(t); a.appendChild(g); box.appendChild(a);
+  });
+}
+function renderRecent(){
+  var box = document.getElementById("recent"); box.textContent = "";
+  var list = me.recent.map(byId).filter(Boolean).slice(0,3);
+  if(!list.length) return;
+  box.appendChild(el("span",null,"Vừa mở"));
+  list.forEach(function(s){ var a = linkTo(s); a.textContent = meta(s).tile; box.appendChild(a); });
+}
+function togglePin(s){
+  var i = me.pins.indexOf(s.id);
+  if(i >= 0){ me.pins.splice(i,1); toast("Đã bỏ ghim"); }
+  else if(me.pins.filter(byId).length >= 6){ toast("Ghim tối đa 6 hệ thống. Bỏ bớt một ngôi sao trước."); return; }
+  else { me.pins.push(s.id); toast("Đã ghim lên đầu trang"); }
+  saveMe(); renderTiles();
+}
+var filter = "";
+function renderDir(){
+  var box = document.getElementById("dir"), chips = document.getElementById("chips");
+  var groups = SECTIONS.map(function(x){ return { id:x[0], name:x[1], note:x[2], items:state.sites.filter(function(s){ return meta(s).sec === x[0]; }) }; })
+                       .filter(function(g){ return g.items.length; });
+  if(filter && !groups.some(function(g){ return g.id === filter; })) filter = "";
+  chips.textContent = "";
+  [{id:"",name:"Tất cả"}].concat(groups).forEach(function(g){
+    var b = el("button", null, g.name); b.type = "button"; b.dataset.g = g.id;
+    b.setAttribute("aria-pressed", String(filter === g.id));
+    b.addEventListener("click", function(){ filter = g.id; renderDir(); chips.querySelector('[data-g="' + g.id + '"]').focus(); });
+    chips.appendChild(b);
+  });
+  box.textContent = "";
+  groups.forEach(function(g){
+    if(filter && filter !== g.id) return;
+    var sec = el("div","grp"), h = el("h3",null,g.name), ul = el("ul","list");
+    if(g.note) h.appendChild(el("small",null,g.note));
+    g.items.forEach(function(s){ ul.appendChild(item(s)); });
+    sec.appendChild(h); sec.appendChild(ul); box.appendChild(sec);
+  });
+}
+function item(s){
+  var m = meta(s), li = el("li","item"), a = linkTo(s), sq = el("span","sq"), t = el("div");
+  sq.appendChild(icon(m.ic)); t.appendChild(el("b",null,s.name || "Không tên")); t.appendChild(el("span","s",m.short));
+  if(m.lock){ var k = el("span","lock"); k.appendChild(icon("lock")); k.appendChild(document.createTextNode("Phải được TS. Vũ chia sẻ mới mở được")); t.appendChild(k); }
+  a.appendChild(sq); a.appendChild(t); li.appendChild(a);
+  var p = el("button","ib pin"), on = me.pins.indexOf(s.id) >= 0; p.type = "button";
+  p.setAttribute("aria-pressed", String(on)); p.setAttribute("aria-label", "Ghim " + s.name + " lên đầu trang"); p.title = "Ghim lên đầu trang";
+  p.appendChild(icon("star"));
+  p.addEventListener("click", function(){ togglePin(s); p.setAttribute("aria-pressed", String(me.pins.indexOf(s.id) >= 0)); });
+  li.appendChild(p);
+  var d = el("button","ib dt"), full = el("div","full"); d.type = "button"; full.hidden = true;
+  d.setAttribute("aria-expanded","false"); d.setAttribute("aria-label","Chi tiết về " + s.name); d.title = "Chi tiết"; d.appendChild(icon("down"));
+  if(s.desc) full.appendChild(el("p",null,s.desc));
+  var w = [s.audience ? "Dành cho: " + s.audience : "", s.extra].filter(Boolean).join(" · ");
+  if(w) full.appendChild(el("p",null,w));
+  if(s.cmd){ var c = el("p",null,"Gõ nhanh: "); c.appendChild(el("code",null,s.cmd)); full.appendChild(c); }
+  d.addEventListener("click", function(){ full.hidden = !full.hidden; d.setAttribute("aria-expanded", String(!full.hidden)); });
+  li.appendChild(d); li.appendChild(full);
+  return li;
+}
+
+/* Ca dùng máy: chỉ dựa vào khung giờ quy định, không biết máy nào đang trống. */
+function renderSlots(){
+  var n = vnNow(), DAYS = ["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+  var wk = n.day === 0 || n.day === 6, p = document.getElementById("now"), box = document.getElementById("slots"), hh = function(h){ return (h<10?"0":"") + h + ":00"; };
+  var date = n.iso.split("-").reverse().join("/"), big, rest;
+  if(n.h >= 8 && n.h < 16){ big = "Đang trong ca " + hh(n.h) + "–" + hh(n.h+1) + "."; rest = wk ? "Cuối tuần phải được quản lý phòng đồng ý trước." : (n.h < 15 ? "Ca kế tiếp bắt đầu lúc " + hh(n.h+1) + "." : "Đây là ca cuối trong ngày."); }
+  else if(n.h < 8){ big = "Ca đầu tiên bắt đầu lúc 08:00."; rest = wk ? "Cuối tuần phải được quản lý phòng đồng ý trước." : ""; }
+  else { big = "Đã hết ca hôm nay."; rest = "Ca kế tiếp: 08:00 " + (n.day >= 5 ? "Thứ Hai" : DAYS[n.day+1]) + "."; }
+  p.textContent = DAYS[n.day] + ", " + date + ". ";
+  p.appendChild(el("strong",null,big)); p.appendChild(document.createTextNode(" " + rest));
+  box.textContent = "";
+  for(var h=8; h<16; h++){
+    var li = el("li", n.h === h ? "cur" : n.h > h ? "past" : ""); li.appendChild(document.createElement("i"));
+    li.appendChild(document.createTextNode(hh(h).slice(0,2) + "h")); if(n.h === h) li.setAttribute("aria-current","time"); box.appendChild(li);
+  }
+  var l = byId("labops"), a = document.getElementById("slot-link"); a.hidden = !l; if(l) a.href = safeUrl(l.url);
+}
+
+var newsAll = false, newsItems = [];
+function isNew(d){
+  var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(d||"").trim()); if(!m) return false;
+  var age = (Date.parse(vnNow().iso) - Date.UTC(+m[3], m[2]-1, +m[1])) / 864e5;
+  return age >= 0 && age <= 7;
+}
+function renderNews(items, note){
+  var box = document.getElementById("news"), more = document.getElementById("news-more");
+  box.textContent = ""; newsItems = items || []; more.hidden = newsItems.length <= 2;
+  more.textContent = newsAll ? "Thu gọn" : "Xem cả " + newsItems.length + " thông báo";
+  if(!newsItems.length){ box.appendChild(el("p","idle", note || "Chưa có thông báo nào. Người quản trị thêm thông báo bằng cách sửa tệp hub/thongbao.txt trong kho GitHub của phòng.")); return; }
+  newsItems.slice(0, newsAll ? 99 : 2).forEach(function(it){
+    var r = el("div","row"), w = el("div","when");
+    if(isNew(it.date)) w.appendChild(el("span","new","Mới"));
+    w.appendChild(document.createTextNode([it.date, it.who].filter(Boolean).join(" · ")));
+    r.appendChild(w); r.appendChild(el("div","ttl", it.title || ""));
+    if(it.body) r.appendChild(el("div","bdy", it.body));
+    box.appendChild(r);
+  });
+}
+document.getElementById("news-more").addEventListener("click", function(){ newsAll = !newsAll; renderNews(newsItems); });
+function parseCSV(text){
+  var rows=[], row=[], cur="", q=false, i, ch;
+  for(i=0;i<text.length;i++){
+    ch = text[i];
+    if(q){
+      if(ch === '"'){ if(text[i+1] === '"'){ cur+='"'; i++; } else q=false; }
+      else cur += ch;
+    }else{
+      if(ch === '"') q = true;
+      else if(ch === ","){ row.push(cur); cur=""; }
+      else if(ch === "\n"){ row.push(cur); rows.push(row); row=[]; cur=""; }
+      else if(ch !== "\r") cur += ch;
+    }
+  }
+  row.push(cur); rows.push(row);
+  return rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==""; }); });
+}
+function parseBlocks(t){
+  return t.split(/^\s*---+\s*$/m).map(function(b){
+    var lines = b.split("\n").map(function(l){ return l.replace(/\s+$/,""); })
+                 .filter(function(l){ var x = l.trim(); return x !== "" && x.charAt(0) !== "#"; });
+    if(!lines.length) return null;
+    var head = lines[0].split("|").map(function(x){ return x.trim(); });
+    return { date: head.length > 1 ? head[0] : "",
+             title: head.length > 1 ? head[1] : lines[0].trim(),
+             who:  head.length > 2 ? head[2] : "",
+             body: lines.slice(1).join(" ").trim() };
+  }).filter(Boolean);
+}
+function loadNews(){
+  var custom = safeUrl(state.newsUrl);
+  var url = custom || "../thongbao.txt";
+  var mode = custom ? "csv" : "blocks";
+  renderNews(null, "Đang tải bảng điều phối…");
+  var done = false;
+  var timer = setTimeout(function(){
+    if(!done){ done = true; renderNews(null, "Không tải được bảng điều phối: quá thời gian chờ."); }
+  }, 10000);
+  fetch(url, {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function(t){
+      if(done) return; done = true; clearTimeout(timer);
+      var items;
+      if(mode === "csv"){
+        var rows = parseCSV(t);
+        if(rows.length && /ngay|date|tieu de|title/.test(norm(rows[0].join(" ")))) rows = rows.slice(1);
+        items = rows.map(function(r){
+          return { date:String(r[0]||"").trim(), title:String(r[1]||"").trim(),
+                   body:String(r[2]||"").trim(), who:String(r[3]||"").trim() };
+        });
+      } else {
+        items = parseBlocks(t);
+      }
+      renderNews(items);
+    })
+    .catch(function(err){
+      if(done) return; done = true; clearTimeout(timer);
+      renderNews(null, "Chưa đọc được bảng điều phối (" + err.message + "). Nếu đang mở tệp trực tiếp từ máy thì bảng chỉ chạy khi trang đã đưa lên mạng.");
+    });
+}
+
+function buildIndex(){
+  var out = [];
+  state.sites.forEach(function(s){
+    out.push({ kind:"Hệ thống", code:codeFor(s), title:s.name,
+      hint:meta(s).short,
+      keys:[s.name, s.group, s.cmd, s.desc].concat(s.keys||[]).concat([safeUrl(s.url)]),
+      site:s, run:function(){ track(s.id); openUrl(s.url); toast("Đang mở: " + s.name); } });
+  });
+  out.push({ kind:"Tra cứu", code:"QĐ", title:"Quy định đăng ký thiết bị",
+    hint:"Bốn bước, ai được đăng ký, ca 08:00–16:00, cuối tuần phải xin phép",
+    keys:["quy dinh","noi quy","huong dan dang ky","ca","gio","cuoi tuan","so giay","ban giao","trinh tu"],
+    run:function(){ goTo("quydinh"); } });
+  out.push({ kind:"Tra cứu", code:"TB", title:"Bảng điều phối của phòng",
+    hint:"Thông báo và việc cần làm, cập nhật từ tệp hub/thongbao.txt",
+    keys:["thong bao","bang dieu phoi","tin tuc","viec can lam","nhac viec"],
+    run:function(){ goTo("bangtin"); } });
+  out.push({ kind:"Tra cứu", code:"DB", title:"Danh bạ quản lý phòng máy",
+    hint:"Phòng 303 — Trần Hạnh Triết · Phòng 307 — Thị Hoa Rôl",
+    keys:["danh ba","lien he","quan ly phong","triet","hoa rol","303","307","phu trach"],
+    run:function(){ textDialog("Danh bạ quản lý phòng máy",
+      "Phòng 303 — Trần Hạnh Triết\n  Máy PCR real-time và các thiết bị phòng 303\n\n" +
+      "Phòng 307 — Thị Hoa Rôl\n  Máy đọc tín hiệu đa năng (ELISA), máy cô quay,\n  quang phổ kế vi định lượng NanoDrop 2000\n\n" +
+      "Liên hệ trực tiếp quản lý phòng để được hướng dẫn vận hành."); } });
+  out.push({ kind:"Chia sẻ", code:"SC", title:"Sao chép danh sách liên kết",
+    hint:"Lấy toàn bộ địa chỉ để gửi cho nhân viên qua Zalo hoặc email",
+    keys:["copy","sao chep","chia se","gui link","danh sach","zalo","email"],
+    run:copyList });
+  out.push({ kind:"Thiết lập", code:"A⁺", title:"Phóng to cỡ chữ",
+    hint:"Cỡ chữ hiện tại: " + (state.size==="lg" ? "to" : "vừa"),
+    keys:["co chu","chu to","phong to","font","zoom","kho doc","chu nho","nhin"],
+    run:function(){ state.size = (state.size==="lg"?"md":"lg"); applySize(); save(); refresh();
+      toast(state.size==="lg" ? "Đã phóng to cỡ chữ" : "Đã về cỡ chữ vừa"); } });
+  out.push({ kind:"Thiết lập", code:"CĐ", title:"Cài đặt cổng điều phối",
+    hint:"Thêm, sửa, xóa hệ thống và cấu hình bảng điều phối",
+    keys:["cai dat","setting","them trang","them he thong","sua","xoa","cau hinh"],
+    run:function(){ renderSiteList(); showDialog("dlg-settings"); } });
+  out.push({ kind:"Trợ giúp", code:"?", title:"Hướng dẫn sử dụng",
+    hint:"Danh sách lệnh và cách dùng trên điện thoại",
+    keys:["tro giup","giup do","huong dan","help","lenh","cach dung"],
+    run:function(){ showDialog("dlg-help"); } });
+  return out;
+}
+
+var INDEX = [], matches = [], sel = 0;
+function score(entry, nq){
+  var best = 0, fields = entry.keys.concat([entry.title, entry.hint]), i, f;
+  for(i=0;i<fields.length;i++){
+    f = norm(fields[i]); if(!f) continue;
+    if(f === nq) return 100;
+    if(f.indexOf(nq) === 0) best = Math.max(best, 80);
+    else if(f.indexOf(nq) > 0) best = Math.max(best, 55);
+  }
+  if(best) return best;
+  var words = nq.split(" ").filter(Boolean);
+  if(words.length > 1){
+    var blob = norm(fields.join(" "));
+    var hit = words.filter(function(w){ return blob.indexOf(w) >= 0; }).length;
+    if(hit === words.length) return 40;
+    if(hit) return 20 + hit;
+  }
+  return 0;
+}
+function renderResults(q){
+  var box = document.getElementById("results");
+  box.textContent = "";
+  var nq = norm(q);
+  if(!nq){ closeResults(); matches = []; return; }
+  matches = INDEX.map(function(e){ return {e:e, s:score(e,nq)}; })
+                 .filter(function(x){ return x.s > 0; })
+                 .sort(function(a,b){ return b.s - a.s; })
+                 .slice(0,8).map(function(x){ return x.e; });
+  box.classList.add("open"); cmd.setAttribute("aria-expanded","true");
+  if(!matches.length){
+    box.appendChild(el("div","empty","Không tìm thấy. Thử từ khác, ví dụ: nghi phep, pcr, tap chi."));
+    return;
+  }
+  sel = 0;
+  matches.forEach(function(e, i){
+    var r = el("div","res");
+    r.setAttribute("role","option");
+    r.setAttribute("aria-selected", i===0 ? "true" : "false");
+    var sq = el("span","sq"); sq.appendChild(icon(e.site ? meta(e.site).ic : "tool")); r.appendChild(sq);
+    r.id = "res-" + i;
+    var tx = el("div","tx");
+    tx.appendChild(el("div","t", e.title));
+    tx.appendChild(el("div","h", e.hint));
+    r.appendChild(tx);
+    r.appendChild(el("span","kind", e.kind));
+    r.addEventListener("mouseenter", function(){ setSel(i); });
+    r.addEventListener("click", function(){ exec(i); });
+    box.appendChild(r);
+  });
+}
+function setSel(i){
+  if(!matches.length) return;
+  sel = (i + matches.length) % matches.length;
+  cmd.setAttribute("aria-activedescendant", "res-" + sel);
+  var kids = document.getElementById("results").children, k;
+  for(k=0;k<kids.length;k++) kids[k].setAttribute("aria-selected", k===sel ? "true":"false");
+  if(kids[sel] && kids[sel].scrollIntoView) kids[sel].scrollIntoView({block:"nearest"});
+}
+function exec(i){
+  if(typeof i === "number") sel = i;
+  var e = matches[sel]; if(!e) return;
+  closeResults();
+  document.getElementById("cmd").value = "";
+  e.run();
+}
+function closeResults(){ cmd.setAttribute("aria-expanded","false"); cmd.removeAttribute("aria-activedescendant"); document.getElementById("results").classList.remove("open"); }
+
+function renderSiteList(){
+  var box = document.getElementById("sitelist");
+  box.textContent = "";
+  if(!state.sites.length){ box.appendChild(el("p",null,"Chưa có hệ thống nào.")); return; }
+  state.sites.forEach(function(s, idx){
+    var row = el("div","srow");
+    row.appendChild(el("span","code ghost", codeFor(s)));
+    var nm = el("div","nm2");
+    nm.appendChild(document.createTextNode(s.name || "Không tên"));
+    nm.appendChild(el("span", null, safeUrl(s.url) || "địa chỉ không hợp lệ"));
+    row.appendChild(nm);
+    var up = el("button","btn sm","↑"); up.type = "button";
+    up.addEventListener("click", function(){
+      if(idx<=0) return;
+      var t = state.sites[idx-1]; state.sites[idx-1]=state.sites[idx]; state.sites[idx]=t;
+      save(); refresh(); renderSiteList();
+    });
+    row.appendChild(up);
+    var del = el("button","btn sm danger","Xóa"); del.type = "button";
+    del.addEventListener("click", function(){
+      state.sites.splice(idx,1); save(); refresh(); renderSiteList(); toast("Đã xóa khỏi cổng");
+    });
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+function refresh(){ INDEX = buildIndex(); renderDir(); renderTiles(); renderRecent(); }
+
+load();
+applySize();
+refresh();
+loadNews();
+document.getElementById("ver").textContent = VERSION;
+renderSlots(); setInterval(renderSlots, 60000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) renderSlots(); });
+
+var cmd = document.getElementById("cmd");
+cmd.addEventListener("input", function(){ renderResults(cmd.value); });
+cmd.addEventListener("keydown", function(ev){
+  if(ev.key === "ArrowDown"){ ev.preventDefault(); setSel(sel+1); }
+  else if(ev.key === "ArrowUp"){ ev.preventDefault(); setSel(sel-1); }
+  else if(ev.key === "Enter"){ ev.preventDefault(); if(matches.length) exec(); }
+  else if(ev.key === "Escape"){ cmd.value=""; closeResults(); cmd.blur(); }
+});
+cmd.addEventListener("focus", function(){ if(cmd.value) renderResults(cmd.value); });
+document.addEventListener("click", function(ev){
+  if(ev.target && ev.target.closest && !ev.target.closest(".cmdwrap")) closeResults();
+});
+document.addEventListener("keydown", function(ev){
+  var tag = (ev.target && ev.target.tagName || "").toLowerCase();
+  var typing = tag==="input" || tag==="textarea" || tag==="select";
+  if((ev.key === "k" || ev.key === "K") && (ev.metaKey || ev.ctrlKey)){ ev.preventDefault(); cmd.focus(); cmd.select(); return; }
+  if(ev.key === "/" && !typing){ ev.preventDefault(); cmd.focus(); }
+});
+
+document.getElementById("btn-help").addEventListener("click", function(){ showDialog("dlg-help"); });
+document.getElementById("btn-settings").addEventListener("click", function(){ renderSiteList(); showDialog("dlg-settings"); });
+document.getElementById("btn-size").addEventListener("click", function(){
+  state.size = (state.size==="lg"?"md":"lg"); applySize(); save(); refresh();
+  toast(state.size==="lg" ? "Đã phóng to cỡ chữ" : "Đã về cỡ chữ vừa");
+});
+document.getElementById("foot-help").addEventListener("click", function(ev){ ev.preventDefault(); showDialog("dlg-help"); });
+document.getElementById("foot-copy").addEventListener("click", function(ev){ ev.preventDefault(); copyList(); });
+document.getElementById("foot-set").addEventListener("click", function(ev){ ev.preventDefault(); renderSiteList(); showDialog("dlg-settings"); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){
+  b.addEventListener("click", function(){ var d = b.closest("dialog"); if(d) d.close(); });
+});
+document.getElementById("btn-add").addEventListener("click", function(){
+  var name = document.getElementById("f-name").value.trim();
+  var url = safeUrl(document.getElementById("f-url").value);
+  if(!name){ toast("Hãy nhập tên hiển thị"); return; }
+  if(!url){ toast("Địa chỉ phải bắt đầu bằng https://"); return; }
+  var keys = document.getElementById("f-keys").value.split(",").map(function(k){ return k.trim(); }).filter(Boolean);
+  state.sites.push({
+    id:"s" + Date.now(), code:"", tone:TONES[state.sites.length % TONES.length], name:name, url:url,
+    group:document.getElementById("f-group").value.trim() || "Khác",
+    desc:document.getElementById("f-desc").value.trim(),
+    audience:"", extra:"",
+    cmd:(keys[0] || norm(name).split(" ").slice(0,2).join(" ")),
+    keys:keys.length ? keys : [norm(name)]
+  });
+  save(); refresh(); renderSiteList();
+  ["f-name","f-url","f-group","f-desc","f-keys"].forEach(function(id){ document.getElementById(id).value=""; });
+  toast("Đã thêm " + name);
+});
+document.getElementById("btn-news").addEventListener("click", function(){
+  state.newsUrl = document.getElementById("f-news").value.trim();
+  save(); loadNews(); toast("Đã lưu nguồn bảng điều phối");
+});
+document.getElementById("f-news").value = state.newsUrl;
+document.getElementById("btn-export").addEventListener("click", function(){
+  textDialog("Cấu hình cổng điều phối (JSON)", JSON.stringify(state, null, 2));
+});
+document.getElementById("btn-import").addEventListener("click", function(){
+  textDialog("Dán cấu hình JSON rồi bấm Xong", "");
+  document.getElementById("tx-ok").dataset.mode = "import";
+});
+document.getElementById("tx-ok").addEventListener("click", function(){
+  var btn = this, area = document.getElementById("tx-area");
+  if(btn.dataset.mode === "import"){
+    try{
+      var o = JSON.parse(area.value);
+      if(o && Array.isArray(o.sites) && o.sites.length){
+        state.sites = o.sites;
+        if(typeof o.newsUrl === "string") state.newsUrl = o.newsUrl;
+        save(); refresh(); renderSiteList(); loadNews();
+        document.getElementById("f-news").value = state.newsUrl;
+        toast("Đã nhập cấu hình");
+      } else toast("JSON không có danh sách hệ thống");
+    }catch(e){ toast("Không đọc được JSON"); }
+    btn.dataset.mode = "";
+  }
+  document.getElementById("dlg-text").close();
+});
+document.getElementById("tx-copy").addEventListener("click", function(){
+  var area = document.getElementById("tx-area");
+  area.select();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(area.value).then(
+      function(){ toast("Đã sao chép"); }, function(){ toast("Hãy nhấn Ctrl C để sao chép"); });
+  } else toast("Hãy nhấn Ctrl C để sao chép");
+});
+document.getElementById("btn-reset").addEventListener("click", function(){
+  state.sites = DEFAULT_SITES.slice(); state.newsUrl = "";
+  save(); refresh(); renderSiteList(); loadNews();
+  document.getElementById("f-news").value = "";
+  toast("Đã khôi phục mặc định");
+});
+})();
+</script>
+</body>
+</html>
